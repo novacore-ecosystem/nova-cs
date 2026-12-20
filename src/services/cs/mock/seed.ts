@@ -37,6 +37,9 @@ interface ConversationSeed {
   tags: string[];
   flagged?: boolean;
   unread?: number;
+  handoff?: { from: string; to: string; message: string };
+  /** Minutes since the transfer */
+  handoffAge?: number;
   /** Minutes since the last message */
   age: number;
   lines: [ChatMessage["from"], string][];
@@ -124,6 +127,12 @@ const CONVERSATION_SEEDS: ConversationSeed[] = [
     assignee: "Leo Nguyen",
     tags: ["product"],
     age: 47,
+    handoff: {
+      from: "Dana Lee",
+      to: "Leo Nguyen",
+      message: "Customer also asks about monitor arms, I promised a quote today.",
+    },
+    handoffAge: 6,
     lines: [
       ["visitor", "Can the standing desk hold two monitors?"],
       ["agent", "Yes, up to 80 kg."],
@@ -135,9 +144,15 @@ const CONVERSATION_SEEDS: ConversationSeed[] = [
     email: "omar@example.com",
     page: "/account",
     status: "Open",
-    assignee: "Noa Vo",
+    assignee: "Mina Tran",
     tags: ["account"],
     age: 62,
+    handoff: {
+      from: "Noa Vo",
+      to: "Mina Tran",
+      message: "Reset link did not work twice. Please check the account.",
+    },
+    handoffAge: 12,
     lines: [
       ["visitor", "I cannot sign in to my account."],
       ["agent", "I sent a reset link, please check your email."],
@@ -229,6 +244,9 @@ export function seedConversations(): Conversation[] {
           ]
         : [],
       flagged: s.flagged ?? false,
+      handoff: s.handoff
+        ? { ...s.handoff, at: minutesAgo(s.handoffAge ?? 5), seen: false }
+        : null,
       unread: s.unread ?? 0,
       updatedAt: minutesAgo(s.age),
     };

@@ -28,16 +28,10 @@ export interface ConversationService {
   transfer(id: string, request: TransferRequest): Promise<Conversation>;
   /** Demo only: the visitor answers after a short delay */
   simulateVisitorReply?(id: string): Promise<Conversation>;
-  reply(
-    id: string,
-    agent: string,
-    text: string): Promise<Conversation>;
+  reply(id: string, agent: string, text: string): Promise<Conversation>;
   close(id: string): Promise<Conversation>;
   setTags(id: string, tags: string[]): Promise<Conversation>;
-  addNote(
-    id: string,
-    agent: string,
-    text: string): Promise<Conversation>;
+  addNote(id: string, agent: string, text: string): Promise<Conversation>;
   toggleFlag(id: string): Promise<Conversation>;
 }
 
@@ -52,7 +46,8 @@ export interface RequestService {
   bulk(
     ids: string[],
     action: RequestBulkAction,
-    agent: string): Promise<number>;
+    agent: string,
+  ): Promise<number>;
 }
 
 export interface MailService {

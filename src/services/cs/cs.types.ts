@@ -44,6 +44,16 @@ export interface TransferRequest {
   message?: string;
 }
 
+export interface Handoff {
+  from: string;
+  to: string;
+  /** Message written by the previous owner, may be empty */
+  message: string;
+  at: string;
+  /** The new owner opened the conversation */
+  seen: boolean;
+}
+
 export interface Conversation {
   id: string;
   visitor: string;
@@ -55,6 +65,8 @@ export interface Conversation {
   tags: string[];
   notes: ConversationNote[];
   files: ConversationFile[];
+  /** Set while the current owner received the chat from a teammate */
+  handoff: Handoff | null;
   flagged: boolean;
   /** Visitor messages the agent has not opened yet */
   unread: number;
@@ -62,7 +74,7 @@ export interface Conversation {
 }
 
 export type ConversationTab =
-  "Unassigned" | "Mine" | "Open" | "Closed" | "Flagged";
+  "Handoffs" | "Unassigned" | "Mine" | "Open" | "Closed" | "Flagged";
 
 export type ConversationCounts = Record<ConversationTab, number>;
 

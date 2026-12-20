@@ -59,11 +59,16 @@ function paginate<T>(items: T[], query: PageQuery): Page<T> {
   };
 }
 
+/** Transferred to this agent and not opened yet */
+const isPendingHandoff = (c: Conversation, agent: string) =>
+  c.handoff?.to === agent && !c.handoff.seen && c.status !== "Closed";
+
 const matchesConversationTab = (
   c: Conversation,
   tab: string,
   agent: string,
 ) => {
+  if (tab === "Handoffs") return isPendingHandoff(c, agent);
   if (tab === "Unassigned") return c.status === "Waiting";
   if (tab === "Mine") return c.assignee === agent && c.status !== "Closed";
   if (tab === "Open") return c.status !== "Closed";
@@ -87,6 +92,7 @@ export const mockConversationService: ConversationService = {
     const count = (tab: string) =>
       all.filter(c => matchesConversationTab(c, tab, agent)).length;
     return {
+      Handoffs: count("Handoffs"),
       Unassigned: count("Unassigned"),
       Mine: count("Mine"),
       Open: count("Open"),
@@ -105,6 +111,7 @@ export const mockConversationService: ConversationService = {
     return mutateDb(() => {
       const item = conversationOf(id);
       item.unread = 0;
+      if (item.handoff) item.handoff.seen = true;
       return clone(item);
     });
   },
@@ -148,6 +155,13 @@ export const mockConversationService: ConversationService = {
 
       item.assignee = to;
       item.updatedAt = nowIso();
+      item.handoff = {
+        from: request.from,
+        to,
+        message: request.message?.trim() ?? "",
+        at: item.updatedAt,
+        seen: false,
+      };
       item.messages.push({
         id: nextId(db, "msg"),
         from: "system",
@@ -193,6 +207,7 @@ export const mockConversationService: ConversationService = {
       if (item.status !== "Open" || item.assignee !== agent)
         throw new MockError("NotYours", "Accept the conversation to reply");
 
+      if (item.handoff?.to === agent) item.handoff = null;
       item.updatedAt = nowIso();
       item.messages.push({
         id: nextId(db, "msg"),
