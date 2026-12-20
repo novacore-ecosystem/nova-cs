@@ -24,8 +24,10 @@ import { ChatAside, ChatLayout } from "@/shared/chat-layout";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 import { ViewOnlyBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 export function ConversationsPage() {
+  const t = useT();
   const user = useSessionUser();
   const toast = useToast();
   const canReply = useCan()(Permissions.Conversation.Reply);
@@ -57,7 +59,7 @@ export function ConversationsPage() {
       await action();
       if (done) toast.success(done);
     } catch (e) {
-      toast.error("Could not complete", errorMessage(e));
+      toast.error(t("chat.error"), errorMessage(e));
     }
   };
 
@@ -70,8 +72,8 @@ export function ConversationsPage() {
   return (
     <>
       <PageHeader
-        title="Conversations"
-        description="Live chats from your website visitors."
+        title={t("chat.title")}
+        description={t("chat.description")}
         actions={canReply ? null : <ViewOnlyBadge />}
       />
       {query.isError ? (
@@ -105,12 +107,12 @@ export function ConversationsPage() {
                 onAccept={() =>
                   run(
                     () => actions.accept.mutateAsync(selected.id),
-                    "You joined")
+                    t("chat.joined"))
                 }
                 onClose={() =>
                   run(
                     () => actions.close.mutateAsync(selected.id),
-                    "Conversation closed")
+                    t("chat.closed"))
                 }
                 onTransfer={to =>
                   run(
@@ -128,8 +130,8 @@ export function ConversationsPage() {
               />
             ) : (
               <EmptyState
-                title="Select a conversation"
-                description="Pick one from the list to read and answer it."
+                title={t("chat.selectOne")}
+                description={t("chat.selectOneHint")}
               />
             )
           }
@@ -147,7 +149,7 @@ export function ConversationsPage() {
                           id: selected.id,
                           text,
                         }),
-                      "Note added"),
+                      t("chat.noteAdded")),
                   onSetTags: tags =>
                     run(() =>
                       actions.setTags.mutateAsync({ id: selected.id, tags }),

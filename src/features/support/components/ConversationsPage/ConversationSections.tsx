@@ -13,6 +13,7 @@ import {
 import type { Conversation } from "@/services/cs/cs.types";
 import type { AsideSection } from "@/shared/chat-layout";
 import { GuardedButton } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 interface SectionContext {
   conversation: Conversation;
@@ -38,17 +39,20 @@ function Row({
 }
 
 function InfoSection({ conversation: c }: SectionContext) {
+  const t = useT();
   return (
     <dl className="space-y-3">
-      <Row label="Visitor">{c.visitor}</Row>
-      <Row label="Email">{c.email || "Not given"}</Row>
-      <Row label="Opened on">{c.page}</Row>
-      <Row label="Assigned to">{c.assignee ?? "Nobody yet"}</Row>
-      <Row label="Status">
-        <Badge variant="secondary">{c.status}</Badge>
+      <Row label={t("chat.visitor")}>{c.visitor}</Row>
+      <Row label={t("chat.email")}>{c.email || t("chat.notGiven")}</Row>
+      <Row label={t("chat.openedOn")}>{c.page}</Row>
+      <Row label={t("chat.assignedTo")}>{c.assignee ?? t("chat.nobody")}</Row>
+      <Row label={t("chat.status")}>
+        <Badge variant="secondary">
+          {t(`chat.status${c.status === "Waiting" ? "Waiting" : c.status}`)}
+        </Badge>
       </Row>
-      <Row label="Messages">{c.messages.length}</Row>
-      <Row label="Last activity">
+      <Row label={t("chat.messages")}>{c.messages.length}</Row>
+      <Row label={t("chat.lastActivity")}>
         <RelativeTime date={c.updatedAt} />
       </Row>
     </dl>
@@ -56,6 +60,7 @@ function InfoSection({ conversation: c }: SectionContext) {
 }
 
 function SearchSection({ conversation, onJumpTo }: SectionContext) {
+  const t = useT();
   const [term, setTerm] = useState("");
   const needle = term.trim().toLowerCase();
   const hits = needle
@@ -64,13 +69,15 @@ function SearchSection({ conversation, onJumpTo }: SectionContext) {
   return (
     <div className="space-y-3">
       <Input
-        aria-label="Search in this conversation"
-        placeholder="Find a message"
+        aria-label={t("chat.searchIn")}
+        placeholder={t("chat.findMessage")}
         value={term}
         onChange={event => setTerm(event.target.value)}
       />
       {needle && hits.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No message matches.</p>
+        <p className="text-sm text-muted-foreground">
+          {t("chat.noMessageMatch")}
+        </p>
       ) : null}
       <ul className="space-y-2">
         {hits.map(m => (
@@ -93,11 +100,10 @@ function SearchSection({ conversation, onJumpTo }: SectionContext) {
 }
 
 function FilesSection({ conversation }: SectionContext) {
+  const t = useT();
   if (conversation.files.length === 0)
     return (
-      <p className="text-sm text-muted-foreground">
-        Nothing was shared in this conversation.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("chat.nothingShared")}</p>
     );
 
   return (
@@ -121,13 +127,14 @@ function FilesSection({ conversation }: SectionContext) {
 }
 
 function NotesSection({ conversation, canWrite, onAddNote }: SectionContext) {
+  const t = useT();
   const [text, setText] = useState("");
   return (
     <div className="space-y-3">
       <Textarea
-        aria-label="New internal note"
+        aria-label={t("chat.newNote")}
         rows={3}
-        placeholder="Only your team sees notes"
+        placeholder={t("chat.notesHint")}
         value={text}
         disabled={!canWrite}
         onChange={event => setText(event.target.value)}
@@ -142,7 +149,7 @@ function NotesSection({ conversation, canWrite, onAddNote }: SectionContext) {
           setText("");
         }}
       >
-        Add note
+        {t("chat.addNote")}
       </GuardedButton>
       <ul className="space-y-2">
         {conversation.notes.map(n => (
@@ -162,6 +169,7 @@ function NotesSection({ conversation, canWrite, onAddNote }: SectionContext) {
 }
 
 function TagsSection({ conversation, canWrite, onSetTags }: SectionContext) {
+  const t = useT();
   const [draft, setDraft] = useState("");
   const add = async () => {
     const value = draft.trim().toLowerCase();
@@ -174,7 +182,9 @@ function TagsSection({ conversation, canWrite, onSetTags }: SectionContext) {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-1.5">
         {conversation.tags.length === 0 ? (
-          <span className="text-sm text-muted-foreground">No tags yet.</span>
+          <span className="text-sm text-muted-foreground">
+            {t("chat.noTags")}
+          </span>
         ) : null}
         {conversation.tags.map(tag => (
           <Badge key={tag} variant="secondary" className="gap-1">
@@ -182,7 +192,7 @@ function TagsSection({ conversation, canWrite, onSetTags }: SectionContext) {
             {canWrite ? (
               <button
                 type="button"
-                aria-label={`Remove ${tag}`}
+                aria-label={t("chat.removeTag", { tag })}
                 onClick={() =>
                   void onSetTags(conversation.tags.filter(t => t !== tag))
                 }
@@ -195,8 +205,8 @@ function TagsSection({ conversation, canWrite, onSetTags }: SectionContext) {
       </div>
       <div className="flex gap-2">
         <Input
-          aria-label="New tag"
-          placeholder="Add a tag"
+          aria-label={t("chat.newTag")}
+          placeholder={t("chat.addTag")}
           value={draft}
           disabled={!canWrite}
           onChange={event => setDraft(event.target.value)}
@@ -208,7 +218,7 @@ function TagsSection({ conversation, canWrite, onSetTags }: SectionContext) {
           disabled={!canWrite || !draft.trim()}
           onClick={() => void add()}
         >
-          Add
+          {t("chat.add")}
         </Button>
       </div>
     </div>
@@ -226,33 +236,33 @@ export function buildConversationSections(
   return [
     {
       id: "info",
-      label: "Conversation info",
+      label: "chat.sectionInfo",
       icon: Info,
       content: <InfoSection {...context} />,
     },
     {
       id: "search",
-      label: "Search in conversation",
+      label: "chat.sectionSearch",
       icon: Search,
       content: <SearchSection {...context} />,
     },
     {
       id: "files",
-      label: "Shared files",
+      label: "chat.sectionFiles",
       icon: FileText,
       badge: conversation.files.length,
       content: <FilesSection {...context} />,
     },
     {
       id: "notes",
-      label: "Internal notes",
+      label: "chat.sectionNotes",
       icon: StickyNote,
       badge: conversation.notes.length,
       content: <NotesSection {...context} />,
     },
     {
       id: "tags",
-      label: "Tags",
+      label: "chat.sectionTags",
       icon: Tag,
       badge: conversation.tags.length,
       content: <TagsSection {...context} />,

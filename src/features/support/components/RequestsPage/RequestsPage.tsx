@@ -33,14 +33,15 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 import { GuardedButton, ViewOnlyBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 const TABS: { id: RequestTab; label: string }[] = [
-  { id: "All", label: "All" },
-  { id: "Unseen", label: "Unseen" },
-  { id: "Awaiting", label: "Awaiting reply" },
-  { id: "Replied", label: "Replied" },
-  { id: "Closed", label: "Closed" },
-  { id: "NoReply", label: "No reply needed" },
+  { id: "All", label: "requests.tabAll" },
+  { id: "Unseen", label: "requests.tabUnseen" },
+  { id: "Awaiting", label: "requests.tabAwaiting" },
+  { id: "Replied", label: "requests.tabReplied" },
+  { id: "Closed", label: "requests.tabClosed" },
+  { id: "NoReply", label: "requests.tabNoReply" },
 ];
 
 const STATUS_VARIANT = {
@@ -64,9 +65,8 @@ const DEFAULT_QUERY: RequestQuery = {
   pageSize: 20,
 };
 
-const NO_RIGHT = "Needs permission to manage requests";
-
 export function RequestsPage() {
+  const t = useT();
   const user = useSessionUser();
   const toast = useToast();
   const canManage = useCan()(Permissions.Request.Manage);
@@ -90,7 +90,7 @@ export function RequestsPage() {
       await action();
       if (done) toast.success(done);
     } catch (e) {
-      toast.error("Could not complete", errorMessage(e));
+      toast.error(t("requests.error"), errorMessage(e));
     }
   };
 
@@ -124,46 +124,50 @@ export function RequestsPage() {
   return (
     <>
       <PageHeader
-        title="Contact requests"
-        description="Messages sent through the forms of your website."
+        title={t("requests.title")}
+        description={t("requests.description")}
         actions={canManage ? null : <ViewOnlyBadge />}
       />
 
       <StatCardRow className="mb-4">
-        <StatCard label="Unseen" value={counts?.Unseen ?? "-"} tone="info" />
         <StatCard
-          label="Awaiting reply"
+          label={t("requests.unseen")}
+          value={counts?.Unseen ?? "-"}
+          tone="info"
+        />
+        <StatCard
+          label={t("requests.awaiting")}
           value={counts?.Awaiting ?? "-"}
           tone="warning"
         />
         <StatCard
-          label="Replied"
+          label={t("requests.replied")}
           value={counts?.Replied ?? "-"}
           tone="success"
         />
-        <StatCard label="All time" value={counts?.All ?? "-"} />
+        <StatCard label={t("requests.allTime")} value={counts?.All ?? "-"} />
       </StatCardRow>
 
       <div
         className="mb-3 flex flex-wrap gap-1 border-b border-border"
         role="tablist"
       >
-        {TABS.map(t => (
+        {TABS.map(tab => (
           <button
-            key={t.id}
+            key={tab.id}
             type="button"
             role="tab"
-            aria-selected={query.tab === t.id}
-            onClick={() => change({ tab: t.id })}
+            aria-selected={query.tab === tab.id}
+            onClick={() => change({ tab: tab.id })}
             className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm transition-colors ${
-              query.tab === t.id
+              query.tab === tab.id
                 ? "border-primary font-medium text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t.label}
+            {t(tab.label)}
             <span className="rounded-full bg-muted px-1.5 text-xs">
-              {counts?.[t.id] ?? 0}
+              {counts?.[tab.id] ?? 0}
             </span>
           </button>
         ))}
@@ -171,8 +175,8 @@ export function RequestsPage() {
 
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <Input
-          aria-label="Search requests"
-          placeholder="Search name, email, subject or message"
+          aria-label={t("requests.searchRequests")}
+          placeholder={t("requests.searchPlaceholder")}
           className="max-w-xs"
           value={query.search}
           onChange={event => change({ search: event.target.value })}
@@ -184,7 +188,7 @@ export function RequestsPage() {
             change({ form: value === "all" ? "" : value })
           }
           options={[
-            { value: "all", label: "Any form" },
+            { value: "all", label: t("requests.anyForm") },
             ...forms.map(f => ({ value: f, label: f })),
           ]}
         />
@@ -195,13 +199,13 @@ export function RequestsPage() {
             change({ assignee: value === "all" ? "" : value })
           }
           options={[
-            { value: "all", label: "Anyone" },
-            { value: "none", label: "Unassigned" },
+            { value: "all", label: t("requests.anyone") },
+            { value: "none", label: t("requests.unassigned") },
             ...AGENT_FILTER.map(a => ({ value: a, label: a })),
           ]}
         />
         <label className="space-y-0.5 text-xs text-muted-foreground">
-          From
+          {t("requests.from")}
           <Input
             type="date"
             className="h-9 w-40"
@@ -210,7 +214,7 @@ export function RequestsPage() {
           />
         </label>
         <label className="space-y-0.5 text-xs text-muted-foreground">
-          To
+          {t("requests.to")}
           <Input
             type="date"
             className="h-9 w-40"
@@ -225,8 +229,8 @@ export function RequestsPage() {
             change({ sort: value as RequestQuery["sort"] })
           }
           options={[
-            { value: "newest", label: "Newest first" },
-            { value: "oldest", label: "Oldest first" },
+            { value: "newest", label: t("requests.newest") },
+            { value: "oldest", label: t("requests.oldest") },
           ]}
         />
         {isFiltered ? (
@@ -243,7 +247,7 @@ export function RequestsPage() {
               })
             }
           >
-            Clear filters
+            {t("requests.clearFilters")}
           </button>
         ) : null}
       </div>
@@ -256,28 +260,28 @@ export function RequestsPage() {
               size="sm"
               variant="outline"
               allowed={canManage}
-              reason={NO_RIGHT}
-              onClick={() => void bulk("seen", "Marked as seen")}
+              reason={t("requests.noRight")}
+              onClick={() => void bulk("seen", t("requests.markedSeen"))}
             >
-              Mark as seen
+              {t("requests.markSeen")}
             </GuardedButton>
             <GuardedButton
               size="sm"
               variant="outline"
               allowed={canManage}
-              reason={NO_RIGHT}
-              onClick={() => void bulk("assign", "Assigned to you")}
+              reason={t("requests.noRight")}
+              onClick={() => void bulk("assign", t("requests.assignedToYou"))}
             >
-              Assign to me
+              {t("requests.assignToMe")}
             </GuardedButton>
             <GuardedButton
               size="sm"
               variant="outline"
               allowed={canManage}
-              reason={NO_RIGHT}
-              onClick={() => void bulk("close", "Closed")}
+              reason={t("requests.noRight")}
+              onClick={() => void bulk("close", t("requests.closedToast"))}
             >
-              Close
+              {t("requests.close")}
             </GuardedButton>
           </div>
         </div>
@@ -289,8 +293,8 @@ export function RequestsPage() {
       ) : null}
       {page && page.items.length === 0 ? (
         <EmptyState
-          title="No request matches"
-          description="Change the tab or the filters."
+          title={t("requests.noMatch")}
+          description={t("requests.noMatchHint")}
         />
       ) : null}
 
@@ -302,17 +306,29 @@ export function RequestsPage() {
                 <tr>
                   <th className="w-10 px-3 py-2">
                     <Checkbox
-                      aria-label="Select all on this page"
+                      aria-label={t("requests.selectAll")}
                       checked={allOnPage}
                       onCheckedChange={toggleAll}
                     />
                   </th>
-                  <th className="px-3 py-2 font-medium">Sender</th>
-                  <th className="px-3 py-2 font-medium">Subject</th>
-                  <th className="px-3 py-2 font-medium">Form</th>
-                  <th className="px-3 py-2 font-medium">Status</th>
-                  <th className="px-3 py-2 font-medium">Assignee</th>
-                  <th className="px-3 py-2 font-medium">Received</th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("requests.colSender")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("requests.colSubject")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("requests.colForm")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("requests.colStatus")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("requests.colAssignee")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("requests.colReceived")}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -354,9 +370,11 @@ export function RequestsPage() {
                     <td className="px-3 py-2">
                       <div className="flex flex-wrap gap-1">
                         <Badge variant={STATUS_VARIANT[r.status]}>
-                          {r.status}
+                          {t(`requests.status${r.status}`)}
                         </Badge>
-                        {r.seenAt ? null : <Badge variant="info">Unseen</Badge>}
+                        {r.seenAt ? null : (
+                          <Badge variant="info">{t("requests.unseen")}</Badge>
+                        )}
                       </div>
                     </td>
                     <td className="px-3 py-2 text-muted-foreground">
@@ -397,13 +415,15 @@ export function RequestsPage() {
         onClose={() => setOpenId(null)}
         onSeen={id => actions.markSeen.mutateAsync(id)}
         onAssign={id =>
-          run(() => actions.assign.mutateAsync(id), "Assigned to you")
+          run(() => actions.assign.mutateAsync(id), t("requests.assignedToYou"))
         }
         onReply={(id, text) =>
-          run(() => actions.reply.mutateAsync({ id, text }), "Reply sent")
+          run(
+            () => actions.reply.mutateAsync({ id, text }),
+            t("requests.replySent"))
         }
         onCloseRequest={id =>
-          run(() => actions.close.mutateAsync(id), "Closed")
+          run(() => actions.close.mutateAsync(id), t("requests.closedToast"))
         }
       />
     </>

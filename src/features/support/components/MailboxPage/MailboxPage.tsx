@@ -39,18 +39,19 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 import { GuardedButton, SampleDataBadge, ViewOnlyBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 const FOLDERS: { id: MailFolder; label: string; icon: LucideIcon }[] = [
-  { id: "Inbox", label: "Inbox", icon: Inbox },
-  { id: "Sent", label: "Sent", icon: Send },
-  { id: "Archive", label: "Archive", icon: Archive },
-  { id: "Spam", label: "Spam", icon: ShieldAlert },
+  { id: "Inbox", label: "mail.folderInbox", icon: Inbox },
+  { id: "Sent", label: "mail.folderSent", icon: Send },
+  { id: "Archive", label: "mail.folderArchive", icon: Archive },
+  { id: "Spam", label: "mail.folderSpam", icon: ShieldAlert },
 ];
 
 const PAGE_SIZE = 20;
-const NO_RIGHT = "Needs permission to manage the mailbox";
 
 export function MailboxPage() {
+  const t = useT();
   const canManage = useCan()(Permissions.Mailbox.Manage);
   const toast = useToast();
   const info = useMailboxQuery();
@@ -80,7 +81,7 @@ export function MailboxPage() {
       await action();
       if (done) toast.success(done);
     } catch (e) {
-      toast.error("Could not complete", errorMessage(e));
+      toast.error(t("mail.error"), errorMessage(e));
     }
   };
 
@@ -99,9 +100,9 @@ export function MailboxPage() {
   return (
     <>
       <PageHeader
-        title="Support email"
-        description="Emails sent to your support address, next to chats and requests."
-        status={<SampleDataBadge label="Sample emails" />}
+        title={t("mail.title")}
+        description={t("mail.description")}
+        status={<SampleDataBadge label={t("mail.sample")} />}
         actions={canManage ? null : <ViewOnlyBadge />}
       />
       {info.isLoading ? <LoadingState /> : null}
@@ -110,7 +111,7 @@ export function MailboxPage() {
         <div className="space-y-3">
           <ContentPanel className="flex flex-wrap items-center gap-3 text-sm">
             <Badge variant={mailbox.connected ? "success" : "secondary"}>
-              {mailbox.connected ? "Connected" : "Not connected"}
+              {mailbox.connected ? t("mail.connected") : t("mail.notConnected")}
             </Badge>
             {mailbox.connected ? <span>{mailbox.address}</span> : null}
             {mailbox.connected ? (
@@ -118,15 +119,15 @@ export function MailboxPage() {
                 size="sm"
                 variant="outline"
                 allowed={canManage}
-                reason={NO_RIGHT}
+                reason={t("mail.noRight")}
                 onClick={() => void actions.disconnect.mutateAsync()}
               >
-                Disconnect
+                {t("mail.disconnect")}
               </GuardedButton>
             ) : (
               <>
                 <Input
-                  aria-label="Support address"
+                  aria-label={t("mail.supportAddress")}
                   className="w-64"
                   disabled={!canManage}
                   placeholder="support@yourshop.com"
@@ -136,7 +137,7 @@ export function MailboxPage() {
                 <GuardedButton
                   size="sm"
                   allowed={canManage}
-                  reason={NO_RIGHT}
+                  reason={t("mail.noRight")}
                   disabled={actions.connect.isPending}
                   onClick={() =>
                     run(
@@ -144,10 +145,10 @@ async () => {
                       await actions.connect.mutateAsync(address);
                       setAddress("");
                     },
-"Mailbox connected")
+t("mail.mailboxConnected"))
                   }
                 >
-                  Connect
+                  {t("mail.connect")}
                 </GuardedButton>
               </>
             )}
@@ -171,7 +172,7 @@ async () => {
                       }`}
                     >
                       <Icon className="size-4" />
-                      {f.label}
+                      {t(f.label)}
                       <span className="ml-auto text-xs text-muted-foreground">
                         {unread > 0 ? (
                           <Badge variant="info">{unread}</Badge>
@@ -187,8 +188,12 @@ async () => {
               <section className="flex min-h-0 flex-col border-r border-border">
                 <div className="space-y-2 border-b border-border p-3">
                   <Input
-                    aria-label="Search email"
-                    placeholder={`Search ${folder.toLowerCase()}`}
+                    aria-label={t("mail.searchEmail")}
+                    placeholder={t(
+"mail.searchFolder",
+{
+                      folder: t(`mail.folder${folder}`).toLowerCase(),
+                    })}
                     value={search}
                     onChange={event => {
                       setSearch(event.target.value);
@@ -204,13 +209,13 @@ async () => {
                         setPageNumber(1);
                       }}
                     />
-                    Unread only
+                    {t("mail.unreadOnly")}
                   </label>
                 </div>
                 <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
                   {page && page.items.length === 0 ? (
                     <li>
-                      <EmptyState title="No email here" />
+                      <EmptyState title={t("mail.noEmail")} />
                     </li>
                   ) : null}
                   {page?.items.map(t => (
@@ -250,14 +255,20 @@ async () => {
                 <div className="flex items-center justify-between border-t border-border px-3 py-2 text-xs text-muted-foreground">
                   <span>
                     {page && page.total > 0
-                      ? `${(pageNumber - 1) * PAGE_SIZE + 1}-${Math.min(pageNumber * PAGE_SIZE, page.total)} of ${page.total}`
-                      : "0 emails"}
+                      ? t(
+"mail.range",
+{
+                          from: (pageNumber - 1) * PAGE_SIZE + 1,
+                          to: Math.min(pageNumber * PAGE_SIZE, page.total),
+                          total: page.total,
+                        })
+                      : t("mail.zeroEmails")}
                   </span>
                   <span className="flex gap-1">
                     <Button
                       size="sm"
                       variant="outline"
-                      aria-label="Previous page"
+                      aria-label={t("mail.previousPage")}
                       disabled={pageNumber <= 1}
                       onClick={() => setPageNumber(n => n - 1)}
                     >
@@ -266,7 +277,7 @@ async () => {
                     <Button
                       size="sm"
                       variant="outline"
-                      aria-label="Next page"
+                      aria-label={t("mail.nextPage")}
                       disabled={pageNumber >= lastPage}
                       onClick={() => setPageNumber(n => n + 1)}
                     >
@@ -286,7 +297,9 @@ async () => {
                       <Button
                         size="sm"
                         variant="outline"
-                        aria-label={thread.starred ? "Remove star" : "Star"}
+                        aria-label={
+                          thread.starred ? t("mail.removeStar") : t("mail.star")
+                        }
                         onClick={() =>
                           void actions.toggleStar.mutateAsync(thread.id)
                         }
@@ -305,7 +318,7 @@ async () => {
                           })
                         }
                       >
-                        <MailOpen className="size-4" /> Mark unread
+                        <MailOpen className="size-4" /> {t("mail.markUnread")}
                       </Button>
                       {thread.folder === "Inbox" ? (
                         <>
@@ -313,7 +326,7 @@ async () => {
                             size="sm"
                             variant="outline"
                             allowed={canManage}
-                            reason={NO_RIGHT}
+                            reason={t("mail.noRight")}
                             onClick={() =>
                               run(
                                 () =>
@@ -321,16 +334,16 @@ async () => {
                                     id: thread.id,
                                     folder: "Archive",
                                   }),
-                                "Archived")
+                                t("mail.archived"))
                             }
                           >
-                            <Archive className="size-4" /> Archive
+                            <Archive className="size-4" /> {t("mail.archive")}
                           </GuardedButton>
                           <GuardedButton
                             size="sm"
                             variant="outline"
                             allowed={canManage}
-                            reason={NO_RIGHT}
+                            reason={t("mail.noRight")}
                             onClick={() =>
                               run(
                                 () =>
@@ -338,10 +351,10 @@ async () => {
                                     id: thread.id,
                                     folder: "Spam",
                                   }),
-                                "Moved to spam")
+                                t("mail.movedSpam"))
                             }
                           >
-                            <ShieldAlert className="size-4" /> Spam
+                            <ShieldAlert className="size-4" /> {t("mail.spam")}
                           </GuardedButton>
                         </>
                       ) : (
@@ -349,7 +362,7 @@ async () => {
                           size="sm"
                           variant="outline"
                           allowed={canManage}
-                          reason={NO_RIGHT}
+                          reason={t("mail.noRight")}
                           onClick={() =>
                             run(
                               () =>
@@ -357,10 +370,10 @@ async () => {
                                   id: thread.id,
                                   folder: "Inbox",
                                 }),
-                              "Moved to inbox")
+                              t("mail.movedInbox"))
                           }
                         >
-                          <Undo2 className="size-4" /> Move to inbox
+                          <Undo2 className="size-4" /> {t("mail.moveToInbox")}
                         </GuardedButton>
                       )}
                     </header>
@@ -385,16 +398,18 @@ async () => {
                     </ol>
                     <div className="flex items-end gap-2 border-t border-border p-3">
                       <Textarea
-                        aria-label="Reply"
+                        aria-label={t("mail.reply")}
                         rows={2}
                         disabled={!canManage}
-                        placeholder={canManage ? "Write a reply" : NO_RIGHT}
+                        placeholder={
+                          canManage ? t("mail.writeReply") : t("mail.noRight")
+                        }
                         value={draft}
                         onChange={event => setDraft(event.target.value)}
                       />
                       <GuardedButton
                         allowed={canManage}
-                        reason={NO_RIGHT}
+                        reason={t("mail.noRight")}
                         disabled={!draft.trim() || actions.reply.isPending}
                         onClick={() =>
                           run(
@@ -405,7 +420,7 @@ async () => {
                             });
                             setDraft("");
                           },
-"Reply sent")
+t("mail.replySent"))
                         }
                       >
                         <Send className="size-4" /> Send
@@ -414,14 +429,14 @@ async () => {
                   </>
                 ) : (
                   <EmptyState
-                    title="Select an email"
-                    description="Pick one from the list to read and answer it."
+                    title={t("mail.selectEmail")}
+                    description={t("mail.selectEmailHint")}
                   />
                 )}
               </section>
             </div>
           ) : (
-            <EmptyState title="Connect a mailbox to see emails here" />
+            <EmptyState title={t("mail.connectHint")} />
           )}
         </div>
       ) : null}

@@ -13,13 +13,14 @@ import type {
   ConversationCounts,
   ConversationTab,
 } from "@/services/cs/cs.types";
+import { useT } from "@/shared/i18n";
 
 export const TABS: { id: ConversationTab; label: string }[] = [
-  { id: "Unassigned", label: "Unassigned" },
-  { id: "Mine", label: "Mine" },
-  { id: "Open", label: "All open" },
-  { id: "Closed", label: "Closed" },
-  { id: "Flagged", label: "Flagged" },
+  { id: "Unassigned", label: "chat.tabUnassigned" },
+  { id: "Mine", label: "chat.tabMine" },
+  { id: "Open", label: "chat.tabOpen" },
+  { id: "Closed", label: "chat.tabClosed" },
+  { id: "Flagged", label: "chat.tabFlagged" },
 ];
 
 interface ConversationListProps {
@@ -51,37 +52,38 @@ export function ConversationList({
   selectedId,
   onSelect,
 }: ConversationListProps) {
+  const t = useT();
   return (
     <>
       <div className="space-y-2 border-b border-border p-3">
         <div className="flex flex-wrap gap-1" role="tablist">
-          {TABS.map(t => (
+          {TABS.map(item => (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
               role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => onTabChange(t.id)}
+              aria-selected={tab === item.id}
+              onClick={() => onTabChange(item.id)}
               className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                tab === t.id
+                tab === item.id
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-accent"
               }`}
             >
-              {t.label}
+              {t(item.label)}
               <span
                 className={`rounded-full px-1.5 text-[10px] ${
-                  tab === t.id ? "bg-primary-foreground/20" : "bg-muted"
+                  tab === item.id ? "bg-primary-foreground/20" : "bg-muted"
                 }`}
               >
-                {counts?.[t.id] ?? 0}
+                {counts?.[item.id] ?? 0}
               </span>
             </button>
           ))}
         </div>
         <Input
-          aria-label="Search conversations"
-          placeholder="Search by name, page or tag"
+          aria-label={t("chat.searchConversations")}
+          placeholder={t("chat.searchPlaceholder")}
           value={search}
           onChange={event => onSearchChange(event.target.value)}
         />
@@ -89,7 +91,7 @@ export function ConversationList({
       <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
         {items.length === 0 ? (
           <li>
-            <EmptyState title="Nothing here" />
+            <EmptyState title={t("chat.nothingHere")} />
           </li>
         ) : null}
         {items.map(c => (
@@ -132,7 +134,7 @@ export function ConversationList({
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-1">
                   {c.status === "Waiting" ? (
-                    <Badge variant="warning">Unassigned</Badge>
+                    <Badge variant="warning">{t("chat.statusWaiting")}</Badge>
                   ) : (
                     <span className="text-[11px] text-muted-foreground">
                       {c.assignee ?? ""}

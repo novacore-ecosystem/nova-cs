@@ -14,6 +14,7 @@ import {
 
 import type { ContactRequest } from "@/services/cs/cs.types";
 import { GuardedButton } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 interface RequestDetailSheetProps {
   request: ContactRequest | null;
@@ -26,8 +27,6 @@ interface RequestDetailSheetProps {
   onCloseRequest: (id: string) => Promise<unknown>;
 }
 
-const NO_RIGHT = "Needs permission to manage requests";
-
 /** Everything about one request in a side panel, so the list keeps its place */
 export function RequestDetailSheet({
   request: r,
@@ -39,6 +38,7 @@ export function RequestDetailSheet({
   onReply,
   onCloseRequest,
 }: RequestDetailSheetProps) {
+  const t = useT();
   const [draft, setDraft] = useState("");
 
   useEffect(
@@ -74,7 +74,7 @@ export function RequestDetailSheet({
                 {r.formName} v{r.formVersion}
               </Badge>
               {r.replyRequired ? null : (
-                <Badge variant="outline">Reply optional</Badge>
+                <Badge variant="outline">{t("requests.replyOptional")}</Badge>
               )}
               <span className="text-muted-foreground">
                 Received <RelativeTime date={r.receivedAt} />
@@ -82,13 +82,15 @@ export function RequestDetailSheet({
             </div>
 
             <section className="space-y-1">
-              <h3 className="text-sm font-semibold">Message</h3>
+              <h3 className="text-sm font-semibold">{t("requests.message")}</h3>
               <p className="rounded-md bg-muted p-3 text-sm">{r.message}</p>
             </section>
 
             {r.answers.length > 0 ? (
               <section className="space-y-1">
-                <h3 className="text-sm font-semibold">Form answers</h3>
+                <h3 className="text-sm font-semibold">
+                  {t("requests.formAnswers")}
+                </h3>
                 <dl className="grid grid-cols-2 gap-2 text-sm">
                   {r.answers.map(a => (
                     <div key={a.label}>
@@ -103,23 +105,28 @@ export function RequestDetailSheet({
             ) : null}
 
             <section className="space-y-1 text-sm">
-              <h3 className="font-semibold">Handling</h3>
+              <h3 className="font-semibold">{t("requests.handling")}</h3>
               <p className="text-muted-foreground">
                 {r.seenAt && r.seenBy ? (
                   <>
-                    Seen by {r.seenBy} <RelativeTime date={r.seenAt} />
+                    {t("requests.seenBy", { name: r.seenBy })}{" "}
+                    <RelativeTime date={r.seenAt} />
                   </>
                 ) : (
-                  "Not seen yet"
+                  t("requests.notSeen")
                 )}
                 {" · "}
-                {r.assignee ? `Assigned to ${r.assignee}` : "Unassigned"}
+                {r.assignee
+                  ? t("requests.assignedTo", { name: r.assignee })
+                  : t("requests.unassigned")}
               </p>
             </section>
 
             {r.reply ? (
               <section className="space-y-1">
-                <h3 className="text-sm font-semibold">Reply sent</h3>
+                <h3 className="text-sm font-semibold">
+                  {t("requests.replySentHeading")}
+                </h3>
                 <p className="rounded-md border border-border p-3 text-sm">
                   {r.reply}
                 </p>
@@ -129,7 +136,9 @@ export function RequestDetailSheet({
             {canWriteReply ? (
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold">
-                  {r.replyRequired ? "Reply" : "Reply (optional)"}
+                  {r.replyRequired
+                    ? t("requests.reply")
+                    : t("requests.replyOptionalLabel")}
                 </h3>
                 <Textarea
                   aria-label={`Reply to ${r.name}`}
@@ -146,14 +155,14 @@ export function RequestDetailSheet({
                 <GuardedButton
                   size="sm"
                   allowed={canManage}
-                  reason={NO_RIGHT}
+                  reason={t("requests.noRight")}
                   disabled={!draft.trim()}
                   onClick={async () => {
                     await onReply(r.id, draft);
                     setDraft("");
                   }}
                 >
-                  Send reply
+                  {t("requests.sendReply")}
                 </GuardedButton>
               ) : null}
               {r.assignee !== me && !isClosed ? (
@@ -161,7 +170,7 @@ export function RequestDetailSheet({
                   size="sm"
                   variant="outline"
                   allowed={canManage}
-                  reason={NO_RIGHT}
+                  reason={t("requests.noRight")}
                   onClick={() => void onAssign(r.id)}
                 >
                   Assign to me
@@ -172,11 +181,11 @@ export function RequestDetailSheet({
                   size="sm"
                   variant="ghost"
                   allowed={canManage}
-                  reason={NO_RIGHT}
+                  reason={t("requests.noRight")}
                   onClick={() => void onCloseRequest(r.id)}
                 >
                   {r.replyRequired && r.replyState !== "Replied"
-                    ? "Close without reply"
+                    ? t("requests.closeWithout")
                     : "Close"}
                 </GuardedButton>
               )}
@@ -186,7 +195,7 @@ export function RequestDetailSheet({
                 className="ml-auto"
                 onClick={onClose}
               >
-                Done
+                {t("requests.done")}
               </Button>
             </div>
           </div>

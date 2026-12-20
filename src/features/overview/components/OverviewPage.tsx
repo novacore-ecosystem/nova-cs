@@ -17,6 +17,7 @@ import { useOverviewQuery } from "@/features/support/api/support.queries";
 import type { AttentionKind } from "@/services/cs/cs.types";
 import { useCan, useSessionUser } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";
+import { useT } from "@/shared/i18n";
 
 const KIND_ICON = { chat: MessageSquare, request: Inbox, mail: Mail };
 
@@ -27,11 +28,11 @@ const KIND_PERMISSION: Record<AttentionKind, string> = {
 };
 
 const CAPABILITIES = [
-  { label: "Answer live chats", permission: Permissions.Conversation.Reply },
-  { label: "Handle contact requests", permission: Permissions.Request.Manage },
-  { label: "Answer support email", permission: Permissions.Mailbox.Manage },
-  { label: "See response analytics", permission: Permissions.Analytics.View },
-  { label: "Change support settings", permission: Permissions.Settings.View },
+  { label: "overview.capChat", permission: Permissions.Conversation.Reply },
+  { label: "overview.capRequests", permission: Permissions.Request.Manage },
+  { label: "overview.capMail", permission: Permissions.Mailbox.Manage },
+  { label: "overview.capAnalytics", permission: Permissions.Analytics.View },
+  { label: "overview.capSettings", permission: Permissions.Settings.View },
 ];
 
 const duration = (minutes: number) =>
@@ -40,43 +41,44 @@ const duration = (minutes: number) =>
     : `${minutes}m`;
 
 export function OverviewPage() {
+  const t = useT();
   const user = useSessionUser();
   const can = useCan();
   const stats = useOverviewQuery(user.name).data;
   if (!stats) return <LoadingState />;
 
   const attention = stats.attention.filter(a => can(KIND_PERMISSION[a.kind]));
-  const maxOpen = Math.max(1, ...stats.team.map(t => t.open));
+  const maxOpen = Math.max(1, ...stats.team.map(m => m.open));
 
   return (
     <>
       <PageHeader
-        title={`Welcome back, ${user.name.split(" ")[0]}`}
-        description="What needs an answer right now."
+        title={t("overview.welcome", { name: user.name.split(" ")[0] })}
+        description={t("overview.welcomeHint")}
         status={<Badge variant="info">{user.roles[0]}</Badge>}
       />
 
       <StatCardRow className="mb-4">
         <StatCard
-          label="Unassigned chats"
+          label={t("overview.unassignedChats")}
           value={stats.waiting}
           tone="warning"
           icon={<MessageSquare />}
         />
         <StatCard
-          label="Your open chats"
+          label={t("overview.yourOpenChats")}
           value={stats.mine}
           tone="brand"
           icon={<MessageSquare />}
         />
         <StatCard
-          label="Unseen requests"
+          label={t("overview.unseenRequests")}
           value={stats.newRequests}
           tone="info"
           icon={<Inbox />}
         />
         <StatCard
-          label="Unread emails"
+          label={t("overview.unreadEmails")}
           value={stats.unreadMail}
           tone="info"
           icon={<Mail />}
@@ -86,16 +88,22 @@ export function OverviewPage() {
       <div className="grid gap-4 xl:grid-cols-3">
         <ContentPanel className="xl:col-span-2">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Needs your attention</h2>
+            <h2 className="text-sm font-semibold">
+              {t("overview.needsAttention")}
+            </h2>
             <span className="text-xs text-muted-foreground">
-              Longest wait {duration(stats.longestWaitMin)} ·{" "}
-              {stats.resolvedToday} resolved today
+              {t(
+"overview.longestWait",
+{
+                wait: duration(stats.longestWaitMin),
+                resolved: stats.resolvedToday,
+              })}
             </span>
           </div>
           {attention.length === 0 ? (
             <EmptyState
-              title="All clear"
-              description="Nothing is waiting for you."
+              title={t("overview.allClear")}
+              description={t("overview.nothingWaiting")}
             />
           ) : (
             <ul className="divide-y divide-border">
@@ -131,10 +139,16 @@ export function OverviewPage() {
 
         <div className="space-y-4">
           <ContentPanel>
-            <h2 className="mb-1 text-sm font-semibold">Your role</h2>
+            <h2 className="mb-1 text-sm font-semibold">
+              {t("overview.yourRole")}
+            </h2>
             <p className="mb-3 text-xs text-muted-foreground">
-              {user.roles[0]} in {user.tenant.name}. This is what you can do
-              here.
+              {t(
+"overview.roleIn",
+{
+                role: user.roles[0],
+                tenant: user.tenant.name,
+              })}
             </p>
             <ul className="space-y-1.5 text-sm">
               {CAPABILITIES.map(c => {
@@ -149,7 +163,7 @@ export function OverviewPage() {
                     ) : (
                       <Lock className="size-4" />
                     )}
-                    {c.label}
+                    {t(c.label)}
                   </li>
                 );
               })}
@@ -158,20 +172,22 @@ export function OverviewPage() {
 
           {can(Permissions.Analytics.View) ? (
             <ContentPanel>
-              <h2 className="mb-3 text-sm font-semibold">Team workload</h2>
+              <h2 className="mb-3 text-sm font-semibold">
+                {t("overview.teamWorkload")}
+              </h2>
               <ul className="space-y-2 text-sm">
-                {stats.team.map(t => (
-                  <li key={t.agent}>
+                {stats.team.map(m => (
+                  <li key={m.agent}>
                     <div className="mb-1 flex justify-between">
-                      <span>{t.agent}</span>
+                      <span>{m.agent}</span>
                       <span className="tabular-nums text-muted-foreground">
-                        {t.open} open
+                        {t("overview.openCount", { count: m.open })}
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-muted">
                       <div
                         className="h-1.5 rounded-full bg-primary"
-                        style={{ width: `${(t.open / maxOpen) * 100}%` }}
+                        style={{ width: `${(m.open / maxOpen) * 100}%` }}
                       />
                     </div>
                   </li>

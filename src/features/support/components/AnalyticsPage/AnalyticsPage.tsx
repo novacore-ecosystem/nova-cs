@@ -26,12 +26,13 @@ import {
 import { shiftAnchor } from "@/shared/lib/period";
 import type { AnalyticsKpi, Granularity } from "@/services/cs/cs.types";
 import { SampleDataBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 const GRANULARITIES: { id: Granularity; label: string }[] = [
-  { id: "day", label: "Day" },
-  { id: "week", label: "Week" },
-  { id: "month", label: "Month" },
-  { id: "year", label: "Year" },
+  { id: "day", label: "analytics.gDay" },
+  { id: "week", label: "analytics.gWeek" },
+  { id: "month", label: "analytics.gMonth" },
+  { id: "year", label: "analytics.gYear" },
 ];
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -47,6 +48,7 @@ function formatValue(kpi: AnalyticsKpi, value: number) {
 }
 
 function KpiTile({ kpi, vs }: { kpi: AnalyticsKpi; vs: string }) {
+  const t = useT();
   const change = kpi.previous
     ? Math.round(((kpi.value - kpi.previous) / kpi.previous) * 100)
     : 0;
@@ -65,18 +67,26 @@ function KpiTile({ kpi, vs }: { kpi: AnalyticsKpi; vs: string }) {
       </p>
       <p
         className={`mt-1 flex items-center gap-1 text-xs ${tone}`}
-        title={`Was ${formatValue(kpi, kpi.previous)} in ${vs}`}
+        title={t(
+"analytics.was",
+{
+          value: formatValue(kpi, kpi.previous),
+          period: vs,
+        })}
       >
         {change > 0 ? <ArrowUpRight className="size-3.5" /> : null}
         {change < 0 ? <ArrowDownRight className="size-3.5" /> : null}
-        {change === 0 ? "No change" : `${Math.abs(change)}%`}
-        <span className="text-muted-foreground">vs {vs}</span>
+        {change === 0 ? t("analytics.noChange") : `${Math.abs(change)}%`}
+        <span className="text-muted-foreground">
+          {t("analytics.vs", { period: vs })}
+        </span>
       </p>
     </div>
   );
 }
 
 export function AnalyticsPage() {
+  const t = useT();
   const [granularity, setGranularity] = useState<Granularity>("week");
   const [anchor, setAnchor] = useState(today);
   const query = useAnalyticsQuery({ granularity, anchor });
@@ -86,16 +96,16 @@ export function AnalyticsPage() {
   return (
     <>
       <PageHeader
-        title="Response analytics"
-        description="How fast and how well your team answers customers."
-        status={<SampleDataBadge label="Sample figures" />}
+        title={t("analytics.title")}
+        description={t("analytics.description")}
+        status={<SampleDataBadge label={t("analytics.sample")} />}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div
           className="flex rounded-md border border-border p-0.5"
           role="group"
-          aria-label="Group by"
+          aria-label={t("analytics.groupBy")}
         >
           {GRANULARITIES.map(g => (
             <button
@@ -109,7 +119,7 @@ export function AnalyticsPage() {
                   : "text-muted-foreground hover:bg-accent"
               }`}
             >
-              {g.label}
+              {t(g.label)}
             </button>
           ))}
         </div>
@@ -117,7 +127,7 @@ export function AnalyticsPage() {
           <Button
             size="sm"
             variant="outline"
-            aria-label="Previous period"
+            aria-label={t("analytics.previousPeriod")}
             onClick={() => setAnchor(a => shiftAnchor(granularity, a, -1))}
           >
             <ChevronLeft className="size-4" />
@@ -128,7 +138,7 @@ export function AnalyticsPage() {
           <Button
             size="sm"
             variant="outline"
-            aria-label="Next period"
+            aria-label={t("analytics.nextPeriod")}
             disabled={isCurrent}
             onClick={() => setAnchor(a => shiftAnchor(granularity, a, 1))}
           >
@@ -141,11 +151,11 @@ export function AnalyticsPage() {
           disabled={isCurrent}
           onClick={() => setAnchor(today())}
         >
-          Today
+          {t("analytics.today")}
         </Button>
         <Input
           type="date"
-          aria-label="Jump to date"
+          aria-label={t("analytics.jumpToDate")}
           className="h-9 w-40"
           max={today()}
           value={anchor}
@@ -171,14 +181,17 @@ export function AnalyticsPage() {
           <div className="grid gap-4 xl:grid-cols-3">
             <ContentPanel className="xl:col-span-2">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-semibold">Conversations</h2>
+                <h2 className="text-sm font-semibold">
+                  {t("analytics.conversations")}
+                </h2>
                 <span className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <span className="size-2 rounded-sm bg-primary/30" />{" "}
-                    Received
+                    {t("analytics.received")}
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="size-2 rounded-sm bg-primary" /> Resolved
+                    <span className="size-2 rounded-sm bg-primary" />{" "}
+                    {t("analytics.resolved")}
                   </span>
                 </span>
               </div>
@@ -186,7 +199,7 @@ export function AnalyticsPage() {
             </ContentPanel>
             <ContentPanel>
               <h2 className="mb-3 text-sm font-semibold">
-                Where they come from
+                {t("analytics.channels")}
               </h2>
               <ChannelBar channels={data.channels} />
             </ContentPanel>
@@ -195,29 +208,39 @@ export function AnalyticsPage() {
           <div className="grid gap-4 xl:grid-cols-3">
             <ContentPanel className="xl:col-span-2">
               <h2 className="mb-2 text-sm font-semibold">
-                First response time
+                {t("analytics.firstResponseTime")}
               </h2>
               <ResponseChart points={data.points} />
             </ContentPanel>
             <ContentPanel>
-              <h2 className="mb-3 text-sm font-semibold">Busy hours</h2>
+              <h2 className="mb-3 text-sm font-semibold">
+                {t("analytics.busyHours")}
+              </h2>
               <Heatmap rows={data.heatmap} />
             </ContentPanel>
           </div>
 
           <div className="grid gap-4 xl:grid-cols-3">
             <ContentPanel className="overflow-x-auto xl:col-span-2">
-              <h2 className="mb-2 text-sm font-semibold">Team</h2>
+              <h2 className="mb-2 text-sm font-semibold">
+                {t("analytics.team")}
+              </h2>
               <table className="w-full min-w-[30rem] text-sm">
                 <thead className="text-left text-xs text-muted-foreground">
                   <tr>
-                    <th className="py-1 font-medium">Agent</th>
-                    <th className="py-1 text-right font-medium">Handled</th>
+                    <th className="py-1 font-medium">{t("analytics.agent")}</th>
                     <th className="py-1 text-right font-medium">
-                      First response
+                      {t("analytics.handled")}
                     </th>
-                    <th className="py-1 text-right font-medium">Resolved</th>
-                    <th className="py-1 text-right font-medium">CSAT</th>
+                    <th className="py-1 text-right font-medium">
+                      {t("analytics.firstResponse")}
+                    </th>
+                    <th className="py-1 text-right font-medium">
+                      {t("analytics.resolved")}
+                    </th>
+                    <th className="py-1 text-right font-medium">
+                      {t("analytics.csat")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -242,7 +265,9 @@ export function AnalyticsPage() {
               </table>
             </ContentPanel>
             <ContentPanel>
-              <h2 className="mb-2 text-sm font-semibold">Top pages</h2>
+              <h2 className="mb-2 text-sm font-semibold">
+                {t("analytics.topPages")}
+              </h2>
               <ul className="space-y-2 text-sm">
                 {data.sources.map(s => (
                   <li key={s.label} className="flex items-center gap-2">

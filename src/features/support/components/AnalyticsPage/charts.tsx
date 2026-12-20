@@ -1,6 +1,7 @@
 "use client";
 
 import type { AnalyticsPoint } from "@/services/cs/cs.types";
+import { useT } from "@/shared/i18n";
 
 const W = 640;
 const H = 200;
@@ -73,6 +74,7 @@ function Axes({ max, labels, format }: AxisProps) {
 
 /** Conversations per slot as columns, with the resolved share drawn inside */
 export function VolumeChart({ points }: { points: AnalyticsPoint[] }) {
+  const t = useT();
   const max = niceMax(Math.max(1, ...points.map(p => p.conversations)));
   const innerH = H - PAD.top - PAD.bottom;
   const slot = (W - PAD.left - PAD.right) / points.length;
@@ -82,7 +84,7 @@ export function VolumeChart({ points }: { points: AnalyticsPoint[] }) {
       viewBox={`0 0 ${W} ${H}`}
       className="h-56 w-full"
       role="img"
-      aria-label="Conversations over time"
+      aria-label={t("analytics.conversationsOverTime")}
     >
       <Axes
         max={max}
@@ -96,7 +98,13 @@ export function VolumeChart({ points }: { points: AnalyticsPoint[] }) {
         return (
           <g key={p.label + i}>
             <title>
-              {`${p.label}: ${p.conversations} conversations, ${p.resolved} resolved`}
+              {t(
+"analytics.pointTitle",
+{
+                label: p.label,
+                conversations: p.conversations,
+                resolved: p.resolved,
+              })}
             </title>
             <rect
               x={x}
@@ -123,6 +131,7 @@ export function VolumeChart({ points }: { points: AnalyticsPoint[] }) {
 
 /** First response time per slot as a line */
 export function ResponseChart({ points }: { points: AnalyticsPoint[] }) {
+  const t = useT();
   const max = niceMax(Math.max(1, ...points.map(p => p.firstResponseSec)));
   const innerH = H - PAD.top - PAD.bottom;
   const slot = (W - PAD.left - PAD.right) / points.length;
@@ -137,7 +146,7 @@ export function ResponseChart({ points }: { points: AnalyticsPoint[] }) {
       viewBox={`0 0 ${W} ${H}`}
       className="h-56 w-full"
       role="img"
-      aria-label="First response time over time"
+      aria-label={t("analytics.responseOverTime")}
     >
       <Axes
         max={max}
@@ -195,10 +204,11 @@ export function ChannelBar({
   );
 }
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 /** Busy hours by weekday; darker means more conversations */
 export function Heatmap({ rows }: { rows: number[][] }) {
+  const t = useT();
   const max = Math.max(1, ...rows.flat());
   return (
     <div className="space-y-1 text-[10px] text-muted-foreground">
@@ -217,13 +227,19 @@ export function Heatmap({ rows }: { rows: number[][] }) {
           key={DAYS[day]}
           className="grid grid-cols-[2rem_repeat(9,minmax(0,1fr))] gap-1"
         >
-          <span className="self-center">{DAYS[day]}</span>
+          <span className="self-center">{t(`analytics.day${DAYS[day]}`)}</span>
           {row.map((value, block) => (
             <span
               key={block}
               className="h-6 rounded-sm bg-primary"
               style={{ opacity: 0.08 + (value / max) * 0.92 }}
-              title={`${DAYS[day]} ${String(6 + block * 2).padStart(2, "0")}:00, ${value} conversations`}
+              title={t(
+"analytics.cellTitle",
+{
+                day: t(`analytics.day${DAYS[day]}`),
+                hour: String(6 + block * 2).padStart(2, "0"),
+                value,
+              })}
             />
           ))}
         </div>

@@ -10,6 +10,7 @@ import {
 
 import type { Conversation } from "@/services/cs/cs.types";
 import { GuardedButton } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 interface ConversationThreadProps {
   conversation: Conversation;
@@ -24,8 +25,6 @@ interface ConversationThreadProps {
   onSend: (text: string) => Promise<unknown>;
 }
 
-const NO_REPLY_RIGHT = "Needs permission to reply to customers";
-
 export function ConversationThread({
   conversation: c,
   me,
@@ -38,6 +37,7 @@ export function ConversationThread({
   onToggleFlag,
   onSend,
 }: ConversationThreadProps) {
+  const t = useT();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLLIElement>(null);
@@ -45,10 +45,10 @@ export function ConversationThread({
   const canCompose = canReply && isMine;
   const placeholder =
     c.status === "Closed"
-      ? "This conversation is closed"
+      ? t("chat.closedPlaceholder")
       : !canReply
-        ? NO_REPLY_RIGHT
-        : "Accept the conversation to reply";
+        ? t("chat.noReplyRight")
+        : t("chat.acceptToReply");
 
   useEffect(
     () => endRef.current?.scrollIntoView({ block: "end" }),
@@ -80,11 +80,13 @@ export function ConversationThread({
           <p className="flex items-center gap-2 font-semibold">
             {c.visitor}
             <Badge variant={c.status === "Waiting" ? "warning" : "secondary"}>
-              {c.status === "Waiting" ? "Unassigned" : c.status}
+              {c.status === "Waiting"
+                ? t("chat.statusWaiting")
+                : t(`chat.status${c.status}`)}
             </Badge>
           </p>
           <p className="truncate text-xs text-muted-foreground">
-            On {c.page}
+            {t("chat.onPage", { page: c.page })}
             {c.assignee ? ` · ${c.assignee}` : ""}
           </p>
         </div>
@@ -92,7 +94,7 @@ export function ConversationThread({
           size="sm"
           variant="outline"
           allowed
-          aria-label={c.flagged ? "Remove flag" : "Flag"}
+          aria-label={c.flagged ? t("chat.removeFlag") : t("chat.flag")}
           onClick={() => void onToggleFlag()}
         >
           <Flag className={`size-4 ${c.flagged ? "text-warning" : ""}`} />
@@ -101,17 +103,17 @@ export function ConversationThread({
           <GuardedButton
             size="sm"
             allowed={canReply}
-            reason={NO_REPLY_RIGHT}
+            reason={t("chat.noReplyRight")}
             onClick={() => void onAccept()}
           >
-            Accept
+            {t("chat.accept")}
           </GuardedButton>
         ) : null}
         {c.status !== "Closed" ? (
           <>
             <Select
               className="h-8 w-36"
-              placeholder="Transfer to"
+              placeholder={t("chat.transferTo")}
               disabled={!canCompose}
               value=""
               onValueChange={value => void onTransfer(value)}
@@ -123,12 +125,10 @@ export function ConversationThread({
               size="sm"
               variant="outline"
               allowed={canCompose}
-              reason={
-                canReply ? "Accept the conversation first" : NO_REPLY_RIGHT
-              }
+              reason={canReply ? t("chat.acceptFirst") : t("chat.noReplyRight")}
               onClick={() => void onClose()}
             >
-              Close
+              {t("chat.close")}
             </GuardedButton>
           </>
         ) : null}
@@ -155,11 +155,11 @@ export function ConversationThread({
 
       <div className="flex items-end gap-2 border-t border-border p-3">
         <Textarea
-          aria-label="Message"
+          aria-label={t("chat.message")}
           rows={2}
           value={text}
           disabled={!canCompose}
-          placeholder={canCompose ? "Write a reply" : placeholder}
+          placeholder={canCompose ? t("chat.writeReply") : placeholder}
           onChange={event => setText(event.target.value)}
           onKeyDown={event => {
             if (event.key === "Enter" && (event.ctrlKey || event.metaKey))
@@ -168,7 +168,7 @@ export function ConversationThread({
         />
         <GuardedButton
           allowed={canReply}
-          reason={NO_REPLY_RIGHT}
+          reason={t("chat.noReplyRight")}
           disabled={!canCompose || !text.trim() || sending}
           onClick={() => void send()}
         >

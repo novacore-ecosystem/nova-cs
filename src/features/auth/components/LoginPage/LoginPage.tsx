@@ -10,12 +10,14 @@ import {
 
 import { useLoginPage } from "@/features/auth/components/LoginPage/useLoginPage";
 import { Form } from "@/shared/forms";
+import { useT } from "@/shared/i18n";
 
 interface LoginPageProps {
   demoAccounts: { username: string; label: string }[];
 }
 
 export function LoginPage({ demoAccounts }: LoginPageProps) {
+  const t = useT();
   const { form, submit, error, pending, signInAs } = useLoginPage();
   const {
     register,
@@ -33,28 +35,35 @@ export function LoginPage({ demoAccounts }: LoginPageProps) {
         </div>
         <div className="space-y-4">
           <h2 className="max-w-md text-3xl font-semibold leading-tight">
-            One workspace for models, knowledge and shared contexts.
+            {t("login.headline")}
           </h2>
           <p className="max-w-md text-sm text-sidebar-foreground/70">
-            Configure providers, organise the files your AI relies on, compose
-            reusable contexts and share them across the NovaCore ecosystem.
+            {t("login.intro")}
           </p>
         </div>
-        <p className="text-xs text-sidebar-foreground/60">NovaCore workspace</p>
+        <p className="text-xs text-sidebar-foreground/60">
+          {t("login.workspace")}
+        </p>
       </div>
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-6">
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {t("login.signIn")}
+            </h1>
             <p className="text-sm text-muted-foreground">
-              Use your NovaCore account to open the workspace.
+              {t("login.signInHint")}
             </p>
           </div>
           <Form form={form} onSubmit={submit} className="grid gap-4">
             <FormField
-              label="Username"
+              label={t("login.username")}
               htmlFor="username"
-              error={errors.username?.message}
+              error={
+                errors.username?.message
+                  ? t(errors.username.message)
+                  : undefined
+              }
             >
               <Input
                 id="username"
@@ -64,9 +73,13 @@ export function LoginPage({ demoAccounts }: LoginPageProps) {
               />
             </FormField>
             <FormField
-              label="Password"
+              label={t("login.password")}
               htmlFor="password"
-              error={errors.password?.message}
+              error={
+                errors.password?.message
+                  ? t(errors.password.message)
+                  : undefined
+              }
             >
               <PasswordInput
                 id="password"
@@ -81,13 +94,13 @@ export function LoginPage({ demoAccounts }: LoginPageProps) {
               </p>
             ) : null}
             <Button type="submit" loading={pending} className="w-full">
-              Sign in
+              {t("login.signIn")}
             </Button>
           </Form>
           {demoAccounts.length ? (
             <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
               <p className="text-xs font-medium text-muted-foreground">
-                Development accounts (mock sign-in, any password)
+                {t("login.devAccounts")}
               </p>
               <div className="flex flex-wrap gap-2">
                 {demoAccounts.map(account => (

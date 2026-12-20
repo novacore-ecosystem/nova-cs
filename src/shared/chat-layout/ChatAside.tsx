@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
+import { useT } from "@/shared/i18n";
+
 export interface AsideSection {
   id: string;
   label: string;
@@ -25,6 +27,7 @@ interface ChatAsideProps {
  * entry in `sections`; nothing else in the layout moves
  */
 export function ChatAside({ sections, initial }: ChatAsideProps) {
+  const t = useT();
   const visible = sections.filter(s => s.enabled !== false);
   const [activeId, setActiveId] = useState<string | null>(
     initial ?? visible[0]?.id ?? null,
@@ -36,7 +39,7 @@ export function ChatAside({ sections, initial }: ChatAsideProps) {
       {active ? (
         <div className="flex w-80 min-h-0 flex-col border-l border-border">
           <h3 className="border-b border-border px-4 py-3 text-sm font-semibold">
-            {active.label}
+            {t(active.label)}
           </h3>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {active.content}
@@ -44,7 +47,7 @@ export function ChatAside({ sections, initial }: ChatAsideProps) {
         </div>
       ) : null}
       <nav
-        aria-label="Conversation tools"
+        aria-label={t("chat.conversationTools")}
         className="flex w-12 flex-col items-center gap-1 border-l border-border py-2"
       >
         {visible.map(s => {
@@ -54,8 +57,8 @@ export function ChatAside({ sections, initial }: ChatAsideProps) {
             <button
               key={s.id}
               type="button"
-              title={s.label}
-              aria-label={s.label}
+              title={t(s.label)}
+              aria-label={t(s.label)}
               aria-pressed={isActive}
               onClick={() => setActiveId(isActive ? null : s.id)}
               className={`relative flex size-9 items-center justify-center rounded-md transition-colors ${

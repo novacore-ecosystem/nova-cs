@@ -23,17 +23,19 @@ import type {
 } from "@/services/cs/cs.types";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 const ROUTING: { value: RoutingMode; label: string }[] = [
-  { value: "RoundRobin", label: "Take turns" },
-  { value: "LeastBusy", label: "Least busy agent" },
-  { value: "Manual", label: "Agents pick from the queue" },
+  { value: "RoundRobin", label: "analytics.routeRoundRobin" },
+  { value: "LeastBusy", label: "analytics.routeLeastBusy" },
+  { value: "Manual", label: "analytics.routeManual" },
 ];
 
 const SNIPPET =
   '<script src="https://cdn.novacore.example/chat.js" data-key="YOUR_KEY" async></script>';
 
 export function SettingsPage() {
+  const t = useT();
   const toast = useToast();
   const query = useSettingsQuery();
   const save = useSaveSettingsMutation();
@@ -52,7 +54,7 @@ export function SettingsPage() {
     setError("");
     try {
       await save.mutateAsync(draft);
-      toast.success("Settings saved");
+      toast.success(t("analytics.saved"));
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -76,8 +78,8 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="Settings"
-        description="Routing, opening hours and how the chat widget looks."
+        title={t("analytics.settingsTitle")}
+        description={t("analytics.settingsDescription")}
       />
       {query.isLoading ? <LoadingState /> : null}
       {query.isError ? (
@@ -86,7 +88,7 @@ export function SettingsPage() {
       {draft ? (
         <div className="max-w-2xl space-y-4 text-sm">
           <ContentPanel className="space-y-2">
-            <h2 className="font-semibold">Routing</h2>
+            <h2 className="font-semibold">{t("analytics.routing")}</h2>
             {ROUTING.map(r => (
               <label key={r.value} className="flex items-center gap-2">
                 <input
@@ -101,17 +103,17 @@ export function SettingsPage() {
           </ContentPanel>
 
           <ContentPanel className="space-y-2">
-            <h2 className="font-semibold">Opening hours</h2>
+            <h2 className="font-semibold">{t("analytics.openingHours")}</h2>
             {draft.hours.map((h, i) => (
               <div key={h.day} className="flex items-center gap-2">
                 <span className="w-10">{h.day}</span>
                 <Switch
-                  aria-label={`${h.day} open`}
+                  aria-label={t("analytics.openLabel", { day: h.day })}
                   checked={h.open}
                   onCheckedChange={open => patchDay(i, { open })}
                 />
                 <Input
-                  aria-label={`${h.day} from`}
+                  aria-label={t("analytics.fromLabel", { day: h.day })}
                   className="h-8 w-24"
                   disabled={!h.open}
                   value={h.from}
@@ -127,7 +129,9 @@ export function SettingsPage() {
               </div>
             ))}
             <label className="block space-y-1">
-              <span className="font-medium">Message when closed</span>
+              <span className="font-medium">
+                {t("analytics.closedMessage")}
+              </span>
               <Textarea
                 rows={2}
                 value={draft.offlineMessage}
@@ -139,16 +143,16 @@ export function SettingsPage() {
           </ContentPanel>
 
           <ContentPanel className="space-y-2">
-            <h2 className="font-semibold">Chat widget</h2>
+            <h2 className="font-semibold">{t("analytics.widget")}</h2>
             <label className="block space-y-1">
-              <span className="font-medium">Greeting</span>
+              <span className="font-medium">{t("analytics.greeting")}</span>
               <Input
                 value={draft.widget.greeting}
                 onChange={e => patchWidget({ greeting: e.target.value })}
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-medium">Color</span>
+              <span className="font-medium">{t("analytics.color")}</span>
               <Input
                 className="w-32"
                 value={draft.widget.color}
@@ -156,7 +160,7 @@ export function SettingsPage() {
               />
             </label>
             <p className="text-xs text-muted-foreground">
-              Allowed websites are managed in Nova Account under Developer.
+              {t("analytics.origins")}
             </p>
             <code className="block break-all rounded-md bg-muted p-2 text-xs">
               {SNIPPET}
@@ -165,7 +169,7 @@ export function SettingsPage() {
 
           {error ? <p className="text-destructive">{error}</p> : null}
           <Button onClick={submit} disabled={save.isPending}>
-            {save.isPending ? "Saving..." : "Save"}
+            {save.isPending ? t("analytics.saving") : t("analytics.save")}
           </Button>
         </div>
       ) : null}
