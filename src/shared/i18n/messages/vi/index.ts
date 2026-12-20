@@ -1,3 +1,4 @@
+import { suite } from "@/shared/i18n/messages/vi/suite";
 import { login } from "@/shared/i18n/messages/vi/login";
 import { overview } from "@/shared/i18n/messages/vi/overview";
 import { analytics } from "@/shared/i18n/messages/vi/analytics";
@@ -18,4 +19,5 @@ export const vi: Messages<typeof en> = {
   analytics,
   overview,
   login,
+  suite,
 };

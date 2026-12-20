@@ -1,3 +1,4 @@
+import { suite } from "@/shared/i18n/messages/en/suite";
 import { login } from "@/shared/i18n/messages/en/login";
 import { overview } from "@/shared/i18n/messages/en/overview";
 import { analytics } from "@/shared/i18n/messages/en/analytics";
@@ -16,4 +17,5 @@ export const en = {
   analytics,
   overview,
   login,
+  suite,
 } as const;
