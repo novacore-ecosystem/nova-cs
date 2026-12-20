@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   Button,
   Dialog,
@@ -14,8 +13,9 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { useT } from "@/shared/i18n";
+import { useTransferDialog } from "./useTransferDialog";
 
-interface TransferDialogProps {
+export interface TransferDialogProps {
   open: boolean;
   visitor: string;
   /** Teammates that can take over, without the current owner */
@@ -24,35 +24,11 @@ interface TransferDialogProps {
   onTransfer: (to: string, message: string) => Promise<unknown>;
 }
 
-/** Hands a conversation to a teammate, with an optional message for them */
-export function TransferDialog({
-  open,
-  visitor,
-  candidates,
-  onClose,
-  onTransfer,
-}: TransferDialogProps) {
+export function TransferDialog(props: TransferDialogProps) {
   const t = useT();
-  const [to, setTo] = useState("");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-
-    setTo("");
-    setMessage("");
-  }, [open]);
-
-  const submit = async () => {
-    setBusy(true);
-    try {
-      await onTransfer(to, message);
-      onClose();
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { open, visitor, candidates, onClose } = props;
+  const { to, setTo, message, setMessage, busy, submit } =
+    useTransferDialog(props);
 
   return (
     <Dialog open={open} onOpenChange={next => !next && onClose()}>

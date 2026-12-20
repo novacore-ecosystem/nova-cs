@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { ArrowRightLeft, Flag, XCircle } from "lucide-react";
 import {
   Button,
@@ -13,8 +13,9 @@ import { TransferDialog } from "@/features/support/components/ConversationsPage/
 import type { Conversation, ConversationStatus } from "@/services/cs/cs.types";
 import { GuardedButton } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
+import { useConversationThread } from "./useConversationThread";
 
-interface ConversationThreadProps {
+export interface ConversationThreadProps {
   conversation: Conversation;
   me: string;
   canReply: boolean;
@@ -96,76 +97,36 @@ function TypingBubble({ name }: { name: string }) {
   );
 }
 
-export function ConversationThread({
-  conversation: c,
-  me,
-  canReply,
-  team,
-  highlightId,
-  visitorTyping,
-  onClose,
-  onTransfer,
-  onToggleFlag,
-  onSend,
-}: ConversationThreadProps) {
+export function ConversationThread(props: ConversationThreadProps) {
   const t = useT();
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [transferOpen, setTransferOpen] = useState(false);
-  const endRef = useRef<HTMLLIElement>(null);
-  // Messages that exist when a conversation opens do not animate
-  const baseline = useRef({ id: c.id, count: c.messages.length });
-  if (baseline.current.id !== c.id)
-    baseline.current = { id: c.id, count: c.messages.length };
-
-  const isMine = c.assignee === me && c.status === "Open";
-  const unassigned = c.status === "Waiting";
-  const canCompose = canReply && (isMine || unassigned);
-  const canManage = canReply && isMine;
-  const manageReason = canReply ? t("chat.replyFirst") : t("chat.noReplyRight");
-
-  const placeholder =
-    c.status === "Closed"
-      ? t("chat.closedPlaceholder")
-      : !canReply
-        ? t("chat.noReplyRight")
-        : unassigned
-          ? t("chat.takeOverPlaceholder")
-          : isMine
-            ? t("chat.writeReply")
-            : t("chat.handledBy", { name: c.assignee ?? "" });
-
-  const hint = unassigned ? t("chat.takeOverHint") : t("chat.composerHint");
-  const subline = [
-    t(`chat.status${c.status}`),
-    c.assignee,
-    t("chat.onPage", { page: c.page }),
-  ].filter(Boolean);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [c.id, c.messages.length, visitorTyping]);
-
-  useEffect(() => {
-    if (highlightId)
-      document
-        .getElementById(`msg-${highlightId}`)
-        ?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [highlightId]);
-
-  const send = async () => {
-    const message = text;
-    setSending(true);
-    setText("");
-    try {
-      await onSend(message);
-    } catch (error) {
-      setText(message);
-      throw error;
-    } finally {
-      setSending(false);
-    }
-  };
+  const {
+    conversation: c,
+    me,
+    canReply,
+    team,
+    highlightId,
+    visitorTyping,
+    onClose,
+    onTransfer,
+    onToggleFlag,
+  } = props;
+  const {
+    text,
+    setText,
+    sending,
+    transferOpen,
+    setTransferOpen,
+    endRef,
+    baseline,
+    unassigned,
+    canCompose,
+    canManage,
+    manageReason,
+    placeholder,
+    hint,
+    subline,
+    send,
+  } = useConversationThread(props);
 
   return (
     <>

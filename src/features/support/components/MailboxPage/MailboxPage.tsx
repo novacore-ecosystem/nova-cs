@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Archive,
   ChevronLeft,
@@ -26,20 +25,10 @@ import {
   Textarea,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import {
-  useMailboxActions,
-  useMailboxQuery,
-  useMailCountsQuery,
-  useMailThreadQuery,
-  useMailThreadsQuery,
-} from "@/features/support/api/support.queries";
 import type { MailFolder } from "@/services/cs/cs.types";
-import { useCan } from "@/shared/auth";
-import { Permissions } from "@/shared/authorization/permissions";
-import { errorMessage } from "@/shared/lib/error-message";
-import { useToast } from "@/shared/toast";
 import { GuardedButton, SampleDataBadge, ViewOnlyBadge } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
+import { useMailboxPage, PAGE_SIZE } from "./useMailboxPage";
 
 const FOLDERS: { id: MailFolder; label: string; icon: LucideIcon }[] = [
   { id: "Inbox", label: "mail.folderInbox", icon: Inbox },
@@ -48,54 +37,33 @@ const FOLDERS: { id: MailFolder; label: string; icon: LucideIcon }[] = [
   { id: "Spam", label: "mail.folderSpam", icon: ShieldAlert },
 ];
 
-const PAGE_SIZE = 20;
-
 export function MailboxPage() {
   const t = useT();
-  const canManage = useCan()(Permissions.Mailbox.Manage);
-  const toast = useToast();
-  const info = useMailboxQuery();
-  const counts = useMailCountsQuery().data;
-  const actions = useMailboxActions();
-  const [folder, setFolder] = useState<MailFolder>("Inbox");
-  const [search, setSearch] = useState("");
-  const [unreadOnly, setUnreadOnly] = useState(false);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [address, setAddress] = useState("");
-  const [draft, setDraft] = useState("");
-  const threads = useMailThreadsQuery({
+  const {
+    canManage,
+    info,
+    counts,
+    actions,
     folder,
     search,
+    setSearch,
     unreadOnly,
+    setUnreadOnly,
     pageNumber,
-    pageSize: PAGE_SIZE,
-  });
-  const thread = useMailThreadQuery(openId).data;
-  const mailbox = info.data;
-  const page = threads.data;
-  const lastPage = page ? Math.max(1, Math.ceil(page.total / PAGE_SIZE)) : 1;
-
-  const run = async (action: () => Promise<unknown>, done?: string) => {
-    try {
-      await action();
-      if (done) toast.success(done);
-    } catch (e) {
-      toast.error(t("mail.error"), errorMessage(e));
-    }
-  };
-
-  const open = (id: string, unread: boolean) => {
-    setOpenId(id);
-    setDraft("");
-    if (unread) void actions.markRead.mutateAsync({ id, read: true });
-  };
-
-  const changeFolder = (next: MailFolder) => {
-    setFolder(next);
-    setPageNumber(1);
-    setOpenId(null);
-  };
+    setPageNumber,
+    openId,
+    address,
+    setAddress,
+    draft,
+    setDraft,
+    thread,
+    mailbox,
+    page,
+    lastPage,
+    run,
+    open,
+    changeFolder,
+  } = useMailboxPage();
 
   return (
     <>
@@ -140,12 +108,10 @@ export function MailboxPage() {
                   reason={t("mail.noRight")}
                   disabled={actions.connect.isPending}
                   onClick={() =>
-                    run(
-async () => {
+                    run(async () => {
                       await actions.connect.mutateAsync(address);
                       setAddress("");
-                    },
-t("mail.mailboxConnected"))
+                    }, t("mail.mailboxConnected"))
                   }
                 >
                   {t("mail.connect")}
@@ -189,9 +155,7 @@ t("mail.mailboxConnected"))
                 <div className="space-y-2 border-b border-border p-3">
                   <Input
                     aria-label={t("mail.searchEmail")}
-                    placeholder={t(
-"mail.searchFolder",
-{
+                    placeholder={t("mail.searchFolder", {
                       folder: t(`mail.folder${folder}`).toLowerCase(),
                     })}
                     value={search}
@@ -255,9 +219,7 @@ t("mail.mailboxConnected"))
                 <div className="flex items-center justify-between border-t border-border px-3 py-2 text-xs text-muted-foreground">
                   <span>
                     {page && page.total > 0
-                      ? t(
-"mail.range",
-{
+                      ? t("mail.range", {
                           from: (pageNumber - 1) * PAGE_SIZE + 1,
                           to: Math.min(pageNumber * PAGE_SIZE, page.total),
                           total: page.total,
@@ -334,7 +296,8 @@ t("mail.mailboxConnected"))
                                     id: thread.id,
                                     folder: "Archive",
                                   }),
-                                t("mail.archived"))
+                                t("mail.archived"),
+                              )
                             }
                           >
                             <Archive className="size-4" /> {t("mail.archive")}
@@ -351,7 +314,8 @@ t("mail.mailboxConnected"))
                                     id: thread.id,
                                     folder: "Spam",
                                   }),
-                                t("mail.movedSpam"))
+                                t("mail.movedSpam"),
+                              )
                             }
                           >
                             <ShieldAlert className="size-4" /> {t("mail.spam")}
@@ -370,7 +334,8 @@ t("mail.mailboxConnected"))
                                   id: thread.id,
                                   folder: "Inbox",
                                 }),
-                              t("mail.movedInbox"))
+                              t("mail.movedInbox"),
+                            )
                           }
                         >
                           <Undo2 className="size-4" /> {t("mail.moveToInbox")}
@@ -412,15 +377,13 @@ t("mail.mailboxConnected"))
                         reason={t("mail.noRight")}
                         disabled={!draft.trim() || actions.reply.isPending}
                         onClick={() =>
-                          run(
-async () => {
+                          run(async () => {
                             await actions.reply.mutateAsync({
                               id: thread.id,
                               text: draft,
                             });
                             setDraft("");
-                          },
-t("mail.replySent"))
+                          }, t("mail.replySent"))
                         }
                       >
                         <Send className="size-4" /> Send
