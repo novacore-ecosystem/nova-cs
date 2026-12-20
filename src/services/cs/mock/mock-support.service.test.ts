@@ -221,3 +221,31 @@ describe("conversation transfer", () => {
     expect(code).toBe("Self");
   });
 });
+
+describe("conversation handoff", () => {
+  it("counts a transferred chat for the new owner until it is opened", async () => {
+    await chats.accept("conv-001", "Alex");
+    await chats.transfer("conv-001", {
+      to: "Sam",
+      from: "Alex",
+      message: "Needs a quote",
+    });
+
+    const pending = await chats.list("Handoffs", "Sam");
+    expect(pending.map(c => c.id)).toContain("conv-001");
+    expect(pending[0].handoff?.from).toBe("Alex");
+    expect((await chats.counts("Sam")).Handoffs).toBeGreaterThan(0);
+
+    await chats.markRead("conv-001");
+    const after = await chats.list("Handoffs", "Sam");
+    expect(after.map(c => c.id)).not.toContain("conv-001");
+  });
+
+  it("clears the handoff once the new owner replies", async () => {
+    await chats.accept("conv-001", "Alex");
+    await chats.transfer("conv-001", { to: "Sam", from: "Alex" });
+    const replied = await chats.reply("conv-001", "Sam", "Hello");
+
+    expect(replied.handoff).toBeNull();
+  });
+});
