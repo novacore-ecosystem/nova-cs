@@ -11,6 +11,7 @@ import {
   AdminSidebar,
   ApplicationSwitcher,
   CommandPalette,
+  LocaleSwitcher,
   UserProfile,
   useAdminLayout,
   useCommandPalette,
@@ -44,10 +45,35 @@ function ShellLogo() {
   );
 }
 
+/** Brand slot of the sidebar: the app mark and the switch to other apps */
+function ShellBrand({
+  onSelect,
+}: {
+  onSelect: (application: ApplicationDefinition) => void;
+}) {
+  const { sidebarCollapsed } = useAdminLayout();
+  if (sidebarCollapsed) return <ShellLogo />;
+
+  return (
+    <ApplicationSwitcher
+      applications={SUITE_APPS}
+      currentId={APP.id}
+      onSelect={onSelect}
+      label="NovaCore applications"
+      className="-ml-1.5 text-sidebar-foreground hover:bg-sidebar-accent"
+    />
+  );
+}
+
+function ShellLocaleSwitcher() {
+  return <LocaleSwitcher />;
+}
+
 interface SidebarProps {
   activeHref: string;
   menuItems: UserProfileMenuItem[];
   onLogout: () => void;
+  onSelectApp: (application: ApplicationDefinition) => void;
   preferences: ReturnType<typeof useSidebarPreferences>;
 }
 
@@ -55,6 +81,7 @@ function ShellSidebar({
   activeHref,
   menuItems,
   onLogout,
+  onSelectApp,
   preferences,
 }: SidebarProps) {
   const { sidebarCollapsed } = useAdminLayout();
@@ -68,7 +95,7 @@ function ShellSidebar({
       collapsed={sidebarCollapsed}
       openGroupIds={preferences.openGroupIds}
       onGroupOpenChange={preferences.setGroupOpen}
-      header={<ShellLogo />}
+      header={<ShellBrand onSelect={onSelectApp} />}
       footer={
         <UserProfile
           variant={sidebarCollapsed ? "compact" : "full"}
@@ -152,20 +179,14 @@ export function AppShell({ children, notifications }: AppShellProps) {
       activeHref={pathname}
       menuItems={menuItems}
       onLogout={signOut}
+      onSelectApp={openApplication}
       preferences={preferences}
     />
   );
 
   const header = (
     <AdminHeader
-      applicationSwitcher={
-        <ApplicationSwitcher
-          applications={SUITE_APPS}
-          currentId={APP.id}
-          onSelect={openApplication}
-          label="NovaCore applications"
-        />
-      }
+      localeSwitcher={<ShellLocaleSwitcher />}
       breadcrumb={
         <div className="hidden min-w-0 md:block">
           <AdminBreadcrumb items={buildBreadcrumb(pathname)} />
