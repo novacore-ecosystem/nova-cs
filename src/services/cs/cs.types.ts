@@ -37,6 +37,13 @@ export interface ConversationFile {
   at: string;
 }
 
+export interface TransferRequest {
+  to: string;
+  from: string;
+  /** Optional hand-off message for the new owner, kept as an internal note */
+  message?: string;
+}
+
 export interface Conversation {
   id: string;
   visitor: string;

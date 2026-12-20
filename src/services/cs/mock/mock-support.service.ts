@@ -15,6 +15,13 @@ import type {
 } from "@/services/cs/cs.types";
 import { buildReport } from "@/services/cs/mock/analytics";
 import { AGENTS } from "@/services/cs/mock/seed";
+
+const VISITOR_REPLIES = [
+  "Thanks, that helps a lot!",
+  "Got it. Could you also check my last order?",
+  "Perfect, one more question about delivery time.",
+  "Okay, I will try that now.",
+];
 import { clone, delay, MockError, nowIso } from "@/services/mock/helpers";
 import { getDb, mutateDb, nextId } from "@/services/mock/mock-db";
 
@@ -55,7 +62,8 @@ function paginate<T>(items: T[], query: PageQuery): Page<T> {
 const matchesConversationTab = (
   c: Conversation,
   tab: string,
-  agent: string) => {
+  agent: string,
+) => {
   if (tab === "Unassigned") return c.status === "Waiting";
   if (tab === "Mine") return c.assignee === agent && c.status !== "Closed";
   if (tab === "Open") return c.status !== "Closed";
@@ -124,11 +132,19 @@ export const mockConversationService: ConversationService = {
     });
   },
 
-  async transfer(id, to) {
+  async transfer(id, request) {
     await delay(100, 200);
     return mutateDb(db => {
       const item = conversationOf(id);
-      if (!to.trim()) throw new MockError("Agent", "Choose who takes over");
+      const to = request.to.trim();
+      if (!to) throw new MockError("Agent", "Choose who takes over");
+      if (item.status !== "Open" || item.assignee !== request.from)
+        throw new MockError(
+          "NotYours",
+          "Accept the conversation to transfer it",
+        );
+      if (to === request.from)
+        throw new MockError("Self", "Choose someone else");
 
       item.assignee = to;
       item.updatedAt = nowIso();
@@ -136,7 +152,33 @@ export const mockConversationService: ConversationService = {
         id: nextId(db, "msg"),
         from: "system",
         author: "System",
-        text: `Transferred to ${to}`,
+        text: `${request.from} transferred the conversation to ${to}`,
+        at: item.updatedAt,
+      });
+      const message = request.message?.trim();
+      if (message)
+        item.notes.unshift({
+          id: nextId(db, "note"),
+          author: request.from,
+          text: `Hand-off to ${to}: ${message}`,
+          at: item.updatedAt,
+        });
+      return clone(item);
+    });
+  },
+
+  async simulateVisitorReply(id) {
+    await delay(1400, 2400);
+    return mutateDb(db => {
+      const item = conversationOf(id);
+      if (item.status !== "Open") return clone(item);
+
+      item.updatedAt = nowIso();
+      item.messages.push({
+        id: nextId(db, "msg"),
+        from: "visitor",
+        author: item.visitor,
+        text: VISITOR_REPLIES[item.messages.length % VISITOR_REPLIES.length],
         at: item.updatedAt,
       });
       return clone(item);
@@ -535,7 +577,8 @@ export const mockSupportAdminService: SupportAdminService = {
       if (badTime)
         throw new MockError(
           "Hours",
-          "Opening time must be before closing time");
+          "Opening time must be before closing time",
+        );
       if (!/^#[0-9a-fA-F]{6}$/.test(settings.widget.color))
         throw new MockError("Color", "Use a color like #2563eb");
 

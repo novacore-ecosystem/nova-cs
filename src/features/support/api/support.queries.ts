@@ -63,8 +63,12 @@ export function useConversationActions(agent: string) {
     onSuccess: invalidate,
   });
   const transfer = useMutation({
-    mutationFn: (v: { id: string; to: string }) =>
-      conversations().transfer(v.id, v.to),
+    mutationFn: (v: { id: string; to: string; message?: string }) =>
+      conversations().transfer(v.id, {
+        to: v.to,
+        from: agent,
+        message: v.message,
+      }),
     onSuccess: invalidate,
   });
   const reply = useMutation({
@@ -90,6 +94,12 @@ export function useConversationActions(agent: string) {
       conversations().addNote(v.id, agent, v.text),
     onSuccess: invalidate,
   });
+  const simulateVisitor = useMutation({
+    mutationFn: async (id: string) => {
+      await conversations().simulateVisitorReply?.(id);
+    },
+    onSuccess: invalidate,
+  });
   const toggleFlag = useMutation({
     mutationFn: (id: string) => conversations().toggleFlag(id),
     onSuccess: invalidate,
@@ -103,6 +113,7 @@ export function useConversationActions(agent: string) {
     setTags,
     addNote,
     toggleFlag,
+    simulateVisitor,
   };
 }
 

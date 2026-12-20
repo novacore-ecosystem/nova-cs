@@ -16,6 +16,7 @@ import type {
   RequestCounts,
   RequestQuery,
   SupportSettings,
+  TransferRequest,
 } from "@/services/cs/cs.types";
 
 export interface ConversationService {
@@ -24,7 +25,9 @@ export interface ConversationService {
   get(id: string): Promise<Conversation>;
   markRead(id: string): Promise<Conversation>;
   accept(id: string, agent: string): Promise<Conversation>;
-  transfer(id: string, to: string): Promise<Conversation>;
+  transfer(id: string, request: TransferRequest): Promise<Conversation>;
+  /** Demo only: the visitor answers after a short delay */
+  simulateVisitorReply?(id: string): Promise<Conversation>;
   reply(
     id: string,
     agent: string,
