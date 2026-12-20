@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   EmptyState,
   ErrorState,
@@ -35,9 +35,17 @@ export function ConversationsPage() {
   const counts = useConversationCountsQuery(user.name).data;
   const team = (useOverviewQuery(user.name).data?.team ?? []).map(t => t.agent);
   const [tab, setTab] = useState<ConversationTab>("Unassigned");
+  const landed = useRef(false);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  // Open on the transferred chats first when some are waiting for this agent
+  useEffect(() => {
+    if (landed.current || !counts) return;
+
+    landed.current = true;
+    if (counts.Handoffs > 0) setTab("Handoffs");
+  }, [counts]);
   const query = useConversationsQuery(tab, user.name);
 
   const items = useMemo(() => {

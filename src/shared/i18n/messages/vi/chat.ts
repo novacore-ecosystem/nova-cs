@@ -72,4 +72,10 @@ export const chat: Messages<typeof en> = {
   takeOverPlaceholder: "Nhắn tin để tiếp nhận cuộc trò chuyện này",
   takeOverHint: "Tin nhắn đầu tiên sẽ gán cuộc trò chuyện cho bạn",
   handledBy: "{{name}} đang xử lý cuộc trò chuyện này",
+  tabHandoffs: "Chuyển cho tôi",
+  handoffFrom: "Từ {{name}}",
+  handoffBanner: "{{name}} đã chuyển cuộc trò chuyện này cho bạn",
+  handoffNoMessage: "Không có lời nhắn",
+  handoffNew: "Có cuộc trò chuyện được chuyển cho bạn",
+  handoffNewHint: "Mở tab Chuyển cho tôi",
 };

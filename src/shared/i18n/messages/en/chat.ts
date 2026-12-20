@@ -69,4 +69,10 @@ export const chat = {
   takeOverPlaceholder: "Write a message to take over this conversation",
   takeOverHint: "Your first message assigns this conversation to you",
   handledBy: "{{name}} is handling this conversation",
+  tabHandoffs: "Transferred to me",
+  handoffFrom: "From {{name}}",
+  handoffBanner: "{{name}} transferred this conversation to you",
+  handoffNoMessage: "No message was left",
+  handoffNew: "A conversation was transferred to you",
+  handoffNewHint: "Open the Transferred to me tab",
 } as const;

@@ -15,7 +15,15 @@ import { Permissions } from "@/shared/authorization/permissions";
  * Group ids are storage keys for the open or closed state; renaming one
  * resets what users saved
  */
-export function buildNavigation(t: Translator): NavigationGroup[] {
+export interface NavigationBadges {
+  /** Conversations transferred to the signed-in agent and not opened yet */
+  handoffs: number;
+}
+
+export function buildNavigation(
+  t: Translator,
+  badges: NavigationBadges = { handoffs: 0 },
+): NavigationGroup[] {
   return [
     {
       id: "root",
@@ -39,6 +47,12 @@ export function buildNavigation(t: Translator): NavigationGroup[] {
           href: "/conversations",
           permission: Permissions.Conversation.View,
           icon: <MessageSquare className="h-4 w-4" />,
+          badge:
+            badges.handoffs > 0 ? (
+              <span className="rounded-full bg-destructive px-1.5 text-[10px] font-semibold leading-4 text-destructive-foreground">
+                {badges.handoffs}
+              </span>
+            ) : undefined,
         },
         {
           id: "requests",

@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRightLeft, Flag, XCircle } from "lucide-react";
-import { Button, Tooltip } from "@novacore-ecosystem/frontend-next-shadcn";
+import {
+  Button,
+  RelativeTime,
+  Tooltip,
+} from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { ChatComposer } from "@/features/support/components/ConversationsPage/ChatComposer";
 import { TransferDialog } from "@/features/support/components/ConversationsPage/TransferDialog";
@@ -208,6 +212,26 @@ export function ConversationThread({
           />
         </IconAction>
       </header>
+
+      {c.handoff && c.handoff.to === me && c.status !== "Closed" ? (
+        <div
+          role="note"
+          className="msg-enter flex gap-3 border-b border-primary/30 bg-primary/10 px-4 py-3 text-sm"
+        >
+          <ArrowRightLeft className="mt-0.5 size-4 shrink-0 text-primary" />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">
+              {t("chat.handoffBanner", { name: c.handoff.from })}
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                <RelativeTime date={c.handoff.at} />
+              </span>
+            </p>
+            <p className="mt-0.5 whitespace-pre-wrap break-words text-muted-foreground">
+              {c.handoff.message || t("chat.handoffNoMessage")}
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <ol className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4 text-sm">
         {c.messages.map((m, index) => (

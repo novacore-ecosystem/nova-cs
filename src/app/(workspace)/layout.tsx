@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { SessionProvider } from "@/shared/auth";
 import { getServerSession } from "@/shared/auth/server/get-server-session";
-import { AppShell } from "@/shared/layout";
+import { WorkspaceShell } from "@/features/support";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export default async function WorkspaceLayout({
 
   return (
     <SessionProvider user={user}>
-      <AppShell>{children}</AppShell>
+      <WorkspaceShell>{children}</WorkspaceShell>
     </SessionProvider>
   );
 }

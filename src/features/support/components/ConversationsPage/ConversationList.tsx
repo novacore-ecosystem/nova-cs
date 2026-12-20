@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag } from "lucide-react";
+import { ArrowRightLeft, Flag } from "lucide-react";
 import {
   Badge,
   EmptyState,
@@ -16,6 +16,7 @@ import type {
 import { useT } from "@/shared/i18n";
 
 export const TABS: { id: ConversationTab; label: string }[] = [
+  { id: "Handoffs", label: "chat.tabHandoffs" },
   { id: "Unassigned", label: "chat.tabUnassigned" },
   { id: "Mine", label: "chat.tabMine" },
   { id: "Open", label: "chat.tabOpen" },
@@ -73,7 +74,11 @@ export function ConversationList({
               {t(item.label)}
               <span
                 className={`rounded-full px-1.5 text-[10px] ${
-                  tab === item.id ? "bg-primary-foreground/20" : "bg-muted"
+                  tab === item.id
+                    ? "bg-primary-foreground/20"
+                    : item.id === "Handoffs" && (counts?.Handoffs ?? 0) > 0
+                      ? "bg-destructive text-destructive-foreground"
+                      : "bg-muted"
                 }`}
               >
                 {counts?.[item.id] ?? 0}
@@ -101,6 +106,10 @@ export function ConversationList({
               onClick={() => onSelect(c.id)}
               className={`flex w-full items-start gap-3 px-3 py-3 text-left text-sm transition-colors ${
                 c.id === selectedId ? "bg-accent" : "hover:bg-accent/50"
+              } ${
+                c.handoff && !c.handoff.seen
+                  ? "border-l-2 border-primary bg-primary/5"
+                  : ""
               }`}
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
@@ -140,6 +149,12 @@ export function ConversationList({
                       {c.assignee ?? ""}
                     </span>
                   )}
+                  {c.handoff ? (
+                    <Badge variant={c.handoff.seen ? "outline" : "warning"}>
+                      <ArrowRightLeft className="mr-1 size-3" />
+                      {t("chat.handoffFrom", { name: c.handoff.from })}
+                    </Badge>
+                  ) : null}
                   {c.tags.slice(0, 2).map(tag => (
                     <Badge key={tag} variant="outline">
                       {tag}

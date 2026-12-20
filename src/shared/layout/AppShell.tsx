@@ -23,7 +23,11 @@ import { authService } from "@/features/auth";
 import { useSessionUser } from "@/shared/auth";
 import { APP } from "@/shared/layout/app-config";
 import { SUITE_APPS } from "@/shared/layout/suite-apps";
-import { buildBreadcrumb, buildNavigation } from "@/shared/layout/navigation";
+import {
+  buildBreadcrumb,
+  buildNavigation,
+  type NavigationBadges,
+} from "@/shared/layout/navigation";
 import { useSidebarPreferences } from "@/shared/layout/useSidebarPreferences";
 import { useT } from "@/shared/i18n";
 import { useToast } from "@/shared/toast";
@@ -74,12 +78,15 @@ function ShellLocaleSwitcher() {
   return <LocaleSwitcher />;
 }
 
+const NO_BADGES: NavigationBadges = { handoffs: 0 };
+
 interface SidebarProps {
   activeHref: string;
   menuItems: UserProfileMenuItem[];
   onLogout: () => void;
   onSelectApp: (application: ApplicationDefinition) => void;
   preferences: ReturnType<typeof useSidebarPreferences>;
+  badges: NavigationBadges;
 }
 
 function ShellSidebar({
@@ -88,11 +95,12 @@ function ShellSidebar({
   onLogout,
   onSelectApp,
   preferences,
+  badges,
 }: SidebarProps) {
   const t = useT();
   const { sidebarCollapsed } = useAdminLayout();
   const user = useSessionUser();
-  const groups = useMemo(() => buildNavigation(t), [t]);
+  const groups = useMemo(() => buildNavigation(t, badges), [t, badges]);
   return (
     <AdminSidebar
       groups={groups}
@@ -124,9 +132,15 @@ interface AppShellProps {
   children: ReactNode;
   /** Slot for the notification bell, composed by the route layout */
   notifications?: ReactNode;
+  /** Counters shown next to menu items, supplied by the route layout */
+  navigationBadges?: NavigationBadges;
 }
 
-export function AppShell({ children, notifications }: AppShellProps) {
+export function AppShell({
+  children,
+  notifications,
+  navigationBadges = NO_BADGES,
+}: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useT();
@@ -136,7 +150,10 @@ export function AppShell({ children, notifications }: AppShellProps) {
   const palette = useCommandPalette();
   const preferences = useSidebarPreferences();
   const [signingOut, setSigningOut] = useState(false);
-  const groups = useMemo(() => buildNavigation(t), [t]);
+  const groups = useMemo(() => buildNavigation(t, navigationBadges), [
+    t,
+    navigationBadges,
+  ]);
 
   const signOut = async () => {
     setSigningOut(true);
@@ -187,6 +204,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
       onLogout={signOut}
       onSelectApp={openApplication}
       preferences={preferences}
+      badges={navigationBadges}
     />
   );
 
