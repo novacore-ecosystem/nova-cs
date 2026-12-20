@@ -106,12 +106,6 @@ export function ConversationsPage() {
                   actions.simulateVisitor.isPending &&
                   actions.simulateVisitor.variables === selected.id
                 }
-                onAccept={() =>
-                  run(async () => {
-                    await actions.accept.mutateAsync(selected.id);
-                    setTab("Mine");
-                  }, t("chat.joined"))
-                }
                 onClose={() =>
                   run(
                     () => actions.close.mutateAsync(selected.id),
@@ -134,6 +128,10 @@ export function ConversationsPage() {
                 }
                 onSend={async text => {
                   try {
+                    if (selected.status === "Waiting") {
+                      await actions.accept.mutateAsync(selected.id);
+                      setTab("Mine");
+                    }
                     await actions.reply.mutateAsync({ id: selected.id, text });
                   } catch (e) {
                     toast.error(t("chat.error"), errorMessage(e));

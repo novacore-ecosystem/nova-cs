@@ -16,6 +16,9 @@ interface ChatComposerProps {
   sending: boolean;
   placeholder: string;
   canReply: boolean;
+  /** Draws attention to the box: a first message takes the conversation over */
+  invite?: boolean;
+  hint?: string;
 }
 
 /** One-line message box that grows with its content; Enter sends */
@@ -27,6 +30,8 @@ export function ChatComposer({
   sending,
   placeholder,
   canReply,
+  invite = false,
+  hint,
 }: ChatComposerProps) {
   const t = useT();
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -53,9 +58,7 @@ export function ChatComposer({
   return (
     <div className="border-t border-border p-3">
       <div
-        className={`flex items-end gap-2 rounded-2xl border border-input bg-background py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring ${
-          disabled ? "opacity-60" : ""
-        }`}
+        className={`flex items-end gap-2 rounded-2xl border border-input bg-background py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring ${disabled ? "opacity-60" : ""} ${invite ? "composer-invite" : ""}`}
       >
         <textarea
           ref={ref}
@@ -80,10 +83,8 @@ export function ChatComposer({
           <SendHorizontal className="size-4" />
         </GuardedButton>
       </div>
-      {disabled ? null : (
-        <p className="mt-1 px-2 text-xs text-muted-foreground">
-          {t("chat.composerHint")}
-        </p>
+      {disabled || !hint ? null : (
+        <p className="mt-1 px-2 text-xs text-muted-foreground">{hint}</p>
       )}
     </div>
   );

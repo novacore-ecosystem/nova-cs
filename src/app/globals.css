@@ -25,3 +25,29 @@
     animation: none;
   }
 }
+
+/* Soft glow that invites the agent to type the first message */
+@keyframes composer-invite {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 hsl(var(--nc-primary) / 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px hsl(var(--nc-primary) / 0.22);
+  }
+}
+
+.composer-invite {
+  border-color: hsl(var(--nc-primary) / 0.6);
+  animation: composer-invite 2.4s ease-in-out infinite;
+}
+
+.composer-invite:focus-within {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-invite {
+    animation: none;
+  }
+}

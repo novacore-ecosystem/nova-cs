@@ -1,16 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRightLeft, Flag, XCircle } from "lucide-react";
-import {
-  Badge,
-  Button,
-  Tooltip,
-} from "@novacore-ecosystem/frontend-next-shadcn";
+import { Button, Tooltip } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { ChatComposer } from "@/features/support/components/ConversationsPage/ChatComposer";
 import { TransferDialog } from "@/features/support/components/ConversationsPage/TransferDialog";
-import type { Conversation } from "@/services/cs/cs.types";
+import type { Conversation, ConversationStatus } from "@/services/cs/cs.types";
 import { GuardedButton } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
@@ -22,11 +18,60 @@ interface ConversationThreadProps {
   highlightId: string | null;
   /** The visitor is composing an answer */
   visitorTyping: boolean;
-  onAccept: () => Promise<unknown>;
   onClose: () => Promise<unknown>;
   onTransfer: (to: string, message: string) => Promise<unknown>;
   onToggleFlag: () => Promise<unknown>;
+  /** The first message of an unassigned conversation also takes it over */
   onSend: (text: string) => Promise<unknown>;
+}
+
+const STATUS_DOT: Record<ConversationStatus, string> = {
+  Waiting: "bg-warning",
+  Open: "bg-success",
+  Closed: "bg-muted-foreground",
+};
+
+function IconAction({
+  label,
+  children,
+  allowed = true,
+  reason,
+  onClick,
+  pressed,
+}: {
+  label: string;
+  children: ReactNode;
+  allowed?: boolean;
+  reason?: string;
+  onClick: () => void;
+  pressed?: boolean;
+}) {
+  if (!allowed)
+    return (
+      <GuardedButton
+        size="icon"
+        variant="ghost"
+        allowed={false}
+        reason={reason}
+        aria-label={label}
+      >
+        {children}
+      </GuardedButton>
+    );
+
+  return (
+    <Tooltip content={label}>
+      <Button
+        size="icon"
+        variant="ghost"
+        aria-label={label}
+        aria-pressed={pressed}
+        onClick={onClick}
+      >
+        {children}
+      </Button>
+    </Tooltip>
+  );
 }
 
 function TypingBubble({ name }: { name: string }) {
@@ -54,7 +99,6 @@ export function ConversationThread({
   team,
   highlightId,
   visitorTyping,
-  onAccept,
   onClose,
   onTransfer,
   onToggleFlag,
@@ -71,17 +115,28 @@ export function ConversationThread({
     baseline.current = { id: c.id, count: c.messages.length };
 
   const isMine = c.assignee === me && c.status === "Open";
-  const canCompose = canReply && isMine;
+  const unassigned = c.status === "Waiting";
+  const canCompose = canReply && (isMine || unassigned);
   const canManage = canReply && isMine;
-  const manageReason = canReply
-    ? t("chat.acceptFirst")
-    : t("chat.noReplyRight");
+  const manageReason = canReply ? t("chat.replyFirst") : t("chat.noReplyRight");
+
   const placeholder =
     c.status === "Closed"
       ? t("chat.closedPlaceholder")
       : !canReply
         ? t("chat.noReplyRight")
-        : t("chat.acceptToReply");
+        : unassigned
+          ? t("chat.takeOverPlaceholder")
+          : isMine
+            ? t("chat.writeReply")
+            : t("chat.handledBy", { name: c.assignee ?? "" });
+
+  const hint = unassigned ? t("chat.takeOverHint") : t("chat.composerHint");
+  const subline = [
+    t(`chat.status${c.status}`),
+    c.assignee,
+    t("chat.onPage", { page: c.page }),
+  ].filter(Boolean);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
@@ -110,84 +165,48 @@ export function ConversationThread({
 
   return (
     <>
-      <header className="border-b border-border text-sm">
-        <div className="flex items-center gap-2 px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 font-semibold">
-              <span className="truncate">{c.visitor}</span>
-              <Badge
-                variant={c.status === "Waiting" ? "warning" : "secondary"}
-                className="shrink-0"
-              >
-                {t(`chat.status${c.status}`)}
-              </Badge>
-            </div>
-            <p className="truncate text-xs text-muted-foreground">
-              {t("chat.onPage", { page: c.page })}
-              {c.assignee ? ` · ${c.assignee}` : ""}
-            </p>
-          </div>
-          <Tooltip content={c.flagged ? t("chat.removeFlag") : t("chat.flag")}>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-pressed={c.flagged}
-              aria-label={c.flagged ? t("chat.removeFlag") : t("chat.flag")}
-              onClick={() => void onToggleFlag()}
-            >
-              <Flag
-                className={`size-4 ${c.flagged ? "fill-warning text-warning" : ""}`}
-              />
-            </Button>
-          </Tooltip>
+      <header className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm">
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-base font-semibold leading-tight">
+            {c.visitor}
+          </h2>
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <span
+              aria-hidden
+              className={`size-2 shrink-0 rounded-full ${STATUS_DOT[c.status]}`}
+            />
+            <span className="truncate">{subline.join(" · ")}</span>
+          </p>
         </div>
-
         {c.status !== "Closed" ? (
-          <div
-            role="toolbar"
-            aria-label={t("chat.toolbar")}
-            className="flex flex-wrap items-center gap-2 border-t border-border bg-muted/30 px-4 py-2"
-          >
-            {c.status === "Waiting" ? (
-              <GuardedButton
-                size="sm"
-                allowed={canReply}
-                reason={t("chat.noReplyRight")}
-                onClick={() => void onAccept()}
-              >
-                {t("chat.accept")}
-              </GuardedButton>
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                {isMine
-                  ? t("chat.handling")
-                  : t("chat.assignedTo") + ": " + (c.assignee ?? "")}
-              </span>
-            )}
-            <div className="ml-auto flex items-center gap-2">
-              <GuardedButton
-                size="sm"
-                variant="outline"
-                allowed={canManage}
-                reason={manageReason}
-                onClick={() => setTransferOpen(true)}
-              >
-                <ArrowRightLeft className="size-4" />
-                {t("chat.transferAction")}
-              </GuardedButton>
-              <GuardedButton
-                size="sm"
-                variant="outline"
-                allowed={canManage}
-                reason={manageReason}
-                onClick={() => void onClose()}
-              >
-                <XCircle className="size-4" />
-                {t("chat.close")}
-              </GuardedButton>
-            </div>
-          </div>
+          <>
+            <IconAction
+              label={t("chat.transferAction")}
+              allowed={canManage}
+              reason={manageReason}
+              onClick={() => setTransferOpen(true)}
+            >
+              <ArrowRightLeft className="size-4" />
+            </IconAction>
+            <IconAction
+              label={t("chat.close")}
+              allowed={canManage}
+              reason={manageReason}
+              onClick={() => void onClose()}
+            >
+              <XCircle className="size-4" />
+            </IconAction>
+          </>
         ) : null}
+        <IconAction
+          label={c.flagged ? t("chat.removeFlag") : t("chat.flag")}
+          pressed={c.flagged}
+          onClick={() => void onToggleFlag()}
+        >
+          <Flag
+            className={`size-4 ${c.flagged ? "fill-warning text-warning" : ""}`}
+          />
+        </IconAction>
       </header>
 
       <ol className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4 text-sm">
@@ -216,8 +235,10 @@ export function ConversationThread({
         onSubmit={() => void send().catch(() => undefined)}
         disabled={!canCompose}
         sending={sending}
-        placeholder={canCompose ? t("chat.writeReply") : placeholder}
+        placeholder={placeholder}
         canReply={canReply}
+        invite={unassigned && canCompose}
+        hint={hint}
       />
 
       <TransferDialog
