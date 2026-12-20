@@ -112,6 +112,16 @@ export const mockRequestService: RequestService = {
     );
   },
 
+  async markSeen(id, agent) {
+    await delay(60, 120);
+    return mutateDb(() => {
+      const item = requestOf(id);
+      item.seenAt ??= nowIso();
+      item.seenBy ??= agent;
+      return clone(item);
+    });
+  },
+
   async assign(id, agent) {
     await delay(100, 200);
     return mutateDb(() => {
@@ -130,6 +140,8 @@ export const mockRequestService: RequestService = {
 
       item.reply = text.trim();
       item.status = "Replied";
+      item.replyState = "Replied";
+      item.seenAt ??= nowIso();
       return clone(item);
     });
   },
@@ -154,7 +166,7 @@ export const mockSupportAdminService: SupportAdminService = {
         c => c.status === "Open" && c.assignee === agent,
       ).length,
       open: db.conversations.filter(c => c.status === "Open").length,
-      newRequests: db.requests.filter(r => r.status === "New").length,
+      newRequests: db.requests.filter(r => r.seenAt === null).length,
       unreadMail: db.mailbox.connected
         ? db.mailbox.threads.filter(t => t.unread).length
         : 0,

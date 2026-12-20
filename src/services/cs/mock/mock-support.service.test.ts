@@ -62,6 +62,21 @@ describe(
   "requests and settings",
   () => {
     it(
+      "tracks seen state and keeps replies optional",
+      async () => {
+        const before = await admin.getOverview("Alex");
+        const seen = await requests.markSeen("req-001", "Alex");
+        expect(seen.seenBy).toBe("Alex");
+        const after = await admin.getOverview("Alex");
+        expect(after.newRequests).toBe(before.newRequests - 1);
+
+        const list = await requests.list();
+        const feedback = list.find(r => r.id === "req-004");
+        expect(feedback?.replyRequired).toBe(false);
+        expect(feedback?.replyState).toBe("NotRequired");
+      });
+
+    it(
       "marks a request as replied",
       async () => {
         const item = await requests.reply("req-001", "We will send a quote");

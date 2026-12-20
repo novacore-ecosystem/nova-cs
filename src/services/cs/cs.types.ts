@@ -21,8 +21,22 @@ export interface Conversation {
 
 export type RequestStatus = "New" | "Assigned" | "Replied" | "Closed";
 
+export type ReplyState = "NotRequired" | "Pending" | "Replied";
+
+export interface FormAnswer {
+  label: string;
+  value: string;
+}
+
 export interface ContactRequest {
   id: string;
+  formName: string;
+  formVersion: number;
+  answers: FormAnswer[];
+  seenAt: string | null;
+  seenBy: string | null;
+  replyRequired: boolean;
+  replyState: ReplyState;
   name: string;
   email: string;
   subject: string;

@@ -67,6 +67,10 @@ export function useRequestActions(agent: string) {
     mutationFn: (id: string) => services().requests.assign(id, agent),
     onSuccess: invalidate,
   });
+  const markSeen = useMutation({
+    mutationFn: (id: string) => services().requests.markSeen(id, agent),
+    onSuccess: invalidate,
+  });
   const reply = useMutation({
     mutationFn: (v: { id: string; text: string }) =>
       services().requests.reply(v.id, v.text),
@@ -76,7 +80,7 @@ export function useRequestActions(agent: string) {
     mutationFn: (id: string) => services().requests.close(id),
     onSuccess: invalidate,
   });
-  return { assign, reply, close };
+  return { assign, markSeen, reply, close };
 }
 
 export function useMailboxQuery() {

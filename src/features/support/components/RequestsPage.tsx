@@ -56,8 +56,13 @@ export function RequestsPage() {
           <ContentPanel key={r.id} className="space-y-2 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <p className="min-w-0 flex-1 font-semibold">{r.subject}</p>
-              <Badge variant={r.status === "New" ? "warning" : "secondary"}>
-                {r.status}
+              {r.seenAt === null ? (
+                <Badge variant="warning">Unseen</Badge>
+              ) : null}
+              <Badge variant="secondary">
+                {r.replyState === "NotRequired"
+                  ? "No reply needed"
+                  : r.replyState}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -65,7 +70,22 @@ export function RequestsPage() {
               <RelativeTime date={r.receivedAt} />
               {r.assignee ? ` · ${r.assignee}` : ""}
             </p>
+            <p className="text-xs text-muted-foreground">
+              {r.formName} v{r.formVersion}
+            </p>
             <p>{r.message}</p>
+            {r.answers.length > 0 ? (
+              <dl className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
+                {r.answers.map(a => (
+                  <div key={a.label}>
+                    <dt className="inline text-muted-foreground">
+                      {a.label}:{" "}
+                    </dt>
+                    <dd className="inline">{a.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
             {r.reply ? (
               <p className="rounded-md bg-muted p-2">Reply: {r.reply}</p>
             ) : null}
@@ -74,6 +94,7 @@ export function RequestsPage() {
                 {r.status !== "Replied" ? (
                   <Textarea
                     aria-label={`Reply to ${r.name}`}
+                    placeholder={r.replyRequired ? "" : "Reply (optional)"}
                     rows={2}
                     value={drafts[r.id] ?? ""}
                     onChange={e =>
@@ -82,6 +103,19 @@ export function RequestsPage() {
                   />
                 ) : null}
                 <div className="flex gap-2">
+                  {r.seenAt === null ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        run(
+                          () => actions.markSeen.mutateAsync(r.id),
+                          "Marked as seen")
+                      }
+                    >
+                      Mark as seen
+                    </Button>
+                  ) : null}
                   {r.assignee !== user.name ? (
                     <Button
                       size="sm"
@@ -119,7 +153,7 @@ export function RequestsPage() {
                       run(() => actions.close.mutateAsync(r.id), "Closed")
                     }
                   >
-                    Close
+                    {r.replyRequired ? "Close" : "Close without reply"}
                   </Button>
                 </div>
               </div>

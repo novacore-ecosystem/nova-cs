@@ -20,6 +20,7 @@ export interface ConversationService {
 
 export interface RequestService {
   list(): Promise<ContactRequest[]>;
+  markSeen(id: string, agent: string): Promise<ContactRequest>;
   assign(id: string, agent: string): Promise<ContactRequest>;
   reply(id: string, text: string): Promise<ContactRequest>;
   close(id: string): Promise<ContactRequest>;
