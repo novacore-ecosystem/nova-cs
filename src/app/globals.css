@@ -3,3 +3,25 @@
    file exists solely so Tailwind utility classes written in `src/**` (this app's own
    code) actually get compiled — see tailwind.config.ts for why. */
 @tailwind utilities;
+
+/* New chat bubbles slide in; bounce dots show the visitor typing */
+@keyframes msg-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.msg-enter {
+  animation: msg-enter 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg-enter {
+    animation: none;
+  }
+}

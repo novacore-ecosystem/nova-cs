@@ -40,18 +40,16 @@ export function ConversationsPage() {
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const query = useConversationsQuery(tab, user.name);
 
-  const items = useMemo(
-    () => {
-      const term = search.trim().toLowerCase();
-      return (query.data ?? []).filter(
-        c =>
-          !term ||
+  const items = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return (query.data ?? []).filter(
+      c =>
+        !term ||
         c.visitor.toLowerCase().includes(term) ||
         c.page.toLowerCase().includes(term) ||
         c.tags.some(t => t.includes(term)),
-      );
-    },
-    [query.data, search]);
+    );
+  }, [query.data, search]);
   const selected = items.find(c => c.id === selectedId) ?? null;
 
   const run = async (action: () => Promise<unknown>, done?: string) => {
@@ -104,29 +102,45 @@ export function ConversationsPage() {
                 canReply={canReply}
                 team={team}
                 highlightId={highlightId}
+                visitorTyping={
+                  actions.simulateVisitor.isPending &&
+                  actions.simulateVisitor.variables === selected.id
+                }
                 onAccept={() =>
-                  run(
-                    () => actions.accept.mutateAsync(selected.id),
-                    t("chat.joined"))
+                  run(async () => {
+                    await actions.accept.mutateAsync(selected.id);
+                    setTab("Mine");
+                  }, t("chat.joined"))
                 }
                 onClose={() =>
                   run(
                     () => actions.close.mutateAsync(selected.id),
-                    t("chat.closed"))
+                    t("chat.closed"),
+                  )
                 }
-                onTransfer={to =>
+                onTransfer={(to, message) =>
                   run(
-                    () => actions.transfer.mutateAsync({ id: selected.id, to }),
-                    `Transferred to ${to}`)
+                    () =>
+                      actions.transfer.mutateAsync({
+                        id: selected.id,
+                        to,
+                        message,
+                      }),
+                    t("chat.transferred", { name: to }),
+                  )
                 }
                 onToggleFlag={() =>
                   run(() => actions.toggleFlag.mutateAsync(selected.id))
                 }
-                onSend={text =>
-                  run(() =>
-                    actions.reply.mutateAsync({ id: selected.id, text }),
-                  )
-                }
+                onSend={async text => {
+                  try {
+                    await actions.reply.mutateAsync({ id: selected.id, text });
+                  } catch (e) {
+                    toast.error(t("chat.error"), errorMessage(e));
+                    throw e;
+                  }
+                  void actions.simulateVisitor.mutateAsync(selected.id);
+                }}
               />
             ) : (
               <EmptyState
@@ -149,7 +163,8 @@ export function ConversationsPage() {
                           id: selected.id,
                           text,
                         }),
-                      t("chat.noteAdded")),
+                      t("chat.noteAdded"),
+                    ),
                   onSetTags: tags =>
                     run(() =>
                       actions.setTags.mutateAsync({ id: selected.id, tags }),
