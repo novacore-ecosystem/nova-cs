@@ -77,14 +77,14 @@ export function ConversationThread({
     <>
       <header className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 text-sm">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 font-semibold">
+          <div className="flex items-center gap-2 font-semibold">
             {c.visitor}
             <Badge variant={c.status === "Waiting" ? "warning" : "secondary"}>
               {c.status === "Waiting"
                 ? t("chat.statusWaiting")
                 : t(`chat.status${c.status}`)}
             </Badge>
-          </p>
+          </div>
           <p className="truncate text-xs text-muted-foreground">
             {t("chat.onPage", { page: c.page })}
             {c.assignee ? ` · ${c.assignee}` : ""}
