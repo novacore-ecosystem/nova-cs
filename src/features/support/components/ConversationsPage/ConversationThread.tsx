@@ -51,7 +51,9 @@ export function ConversationThread({
         : t("chat.acceptToReply");
 
   useEffect(
-    () => endRef.current?.scrollIntoView({ block: "end" }),
+    () => {
+      endRef.current?.scrollIntoView({ block: "end" });
+    },
     [c.id, c.messages.length]);
 
   useEffect(
