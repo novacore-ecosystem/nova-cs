@@ -142,7 +142,7 @@ function NotesSection({ conversation, canWrite, onAddNote }: SectionContext) {
       <GuardedButton
         size="sm"
         allowed={canWrite}
-        reason="Needs permission to reply to customers"
+        reason={t("chat.noReplyRight")}
         disabled={!text.trim()}
         onClick={async () => {
           await onAddNote(text);

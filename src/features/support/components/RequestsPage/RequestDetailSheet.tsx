@@ -173,7 +173,7 @@ export function RequestDetailSheet({
                   reason={t("requests.noRight")}
                   onClick={() => void onAssign(r.id)}
                 >
-                  Assign to me
+                  {t("requests.assignToMe")}
                 </GuardedButton>
               ) : null}
               {isClosed ? null : (
