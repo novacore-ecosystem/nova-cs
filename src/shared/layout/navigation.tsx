@@ -6,6 +6,7 @@ import {
   MessageSquare,
   Settings2,
 } from "lucide-react";
+import type { Translator } from "@novacore-ecosystem/frontend-foundation";
 import type { NavigationGroup } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { Permissions } from "@/shared/authorization/permissions";
@@ -14,14 +15,14 @@ import { Permissions } from "@/shared/authorization/permissions";
  * Group ids are storage keys for the open or closed state; renaming one
  * resets what users saved
  */
-export function buildNavigation(): NavigationGroup[] {
+export function buildNavigation(t: Translator): NavigationGroup[] {
   return [
     {
       id: "root",
       items: [
         {
           id: "overview",
-          label: "Overview",
+          label: t("shell.nav.overview"),
           href: "/",
           icon: <LayoutDashboard className="h-4 w-4" />,
         },
@@ -29,26 +30,26 @@ export function buildNavigation(): NavigationGroup[] {
     },
     {
       id: "customers",
-      title: "Customers",
+      title: t("shell.nav.customers"),
       collapsible: true,
       items: [
         {
           id: "conversations",
-          label: "Conversations",
+          label: t("shell.nav.conversations"),
           href: "/conversations",
           permission: Permissions.Conversation.View,
           icon: <MessageSquare className="h-4 w-4" />,
         },
         {
           id: "requests",
-          label: "Contact requests",
+          label: t("shell.nav.requests"),
           href: "/requests",
           permission: Permissions.Request.View,
           icon: <Inbox className="h-4 w-4" />,
         },
         {
           id: "mailbox",
-          label: "Support email",
+          label: t("shell.nav.mailbox"),
           href: "/mailbox",
           permission: Permissions.Mailbox.View,
           icon: <Mail className="h-4 w-4" />,
@@ -57,19 +58,19 @@ export function buildNavigation(): NavigationGroup[] {
     },
     {
       id: "setup",
-      title: "Insights & setup",
+      title: t("shell.nav.insightsSetup"),
       collapsible: true,
       items: [
         {
           id: "analytics",
-          label: "Response analytics",
+          label: t("shell.nav.analytics"),
           href: "/analytics",
           permission: Permissions.Analytics.View,
           icon: <BarChart3 className="h-4 w-4" />,
         },
         {
           id: "settings",
-          label: "Settings",
+          label: t("shell.nav.settings"),
           href: "/settings",
           permission: Permissions.Settings.View,
           icon: <Settings2 className="h-4 w-4" />,
@@ -80,27 +81,30 @@ export function buildNavigation(): NavigationGroup[] {
 }
 
 const PAGE_TITLES: Record<string, string> = {
-  "/": "Overview",
-  "/conversations": "Conversations",
-  "/requests": "Contact requests",
-  "/mailbox": "Support email",
-  "/analytics": "Response analytics",
-  "/settings": "Settings",
+  "/": "overview",
+  "/conversations": "conversations",
+  "/requests": "requests",
+  "/mailbox": "mailbox",
+  "/analytics": "analytics",
+  "/settings": "settings",
 };
 
 const SECTION_OF: Record<string, string> = {
-  "/conversations": "Customers",
-  "/requests": "Customers",
-  "/mailbox": "Customers",
-  "/analytics": "Insights & setup",
-  "/settings": "Insights & setup",
+  "/conversations": "customers",
+  "/requests": "customers",
+  "/mailbox": "customers",
+  "/analytics": "insightsSetup",
+  "/settings": "insightsSetup",
 };
 
-export function buildBreadcrumb(pathname: string) {
-  if (pathname === "/") return [{ label: "Overview" }];
+export function buildBreadcrumb(pathname: string, t: Translator) {
+  const nav = (key: string) => t(`shell.nav.${key}`);
+  if (pathname === "/") return [{ label: nav("overview") }];
 
-  const section = SECTION_OF[pathname];
-  const title = PAGE_TITLES[pathname];
-  if (!title) return [];
-  return section ? [{ label: section }, { label: title }] : [{ label: title }];
+  const sectionKey = SECTION_OF[pathname];
+  const titleKey = PAGE_TITLES[pathname];
+  if (!titleKey) return [];
+
+  const title = { label: nav(titleKey) };
+  return sectionKey ? [{ label: nav(sectionKey) }, title] : [title];
 }

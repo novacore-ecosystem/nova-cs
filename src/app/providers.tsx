@@ -9,6 +9,7 @@ import {
   TooltipProvider,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
+import { APP_MESSAGES } from "@/shared/i18n/messages";
 import { useLocalePreference } from "@/shared/i18n/useLocalePreference";
 import { createQueryClient } from "@/shared/lib/query/client";
 import { ToastProvider } from "@/shared/toast";
@@ -24,7 +25,11 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider locale={locale} onLocaleChange={setLocale}>
+      <I18nProvider
+        locale={locale}
+        onLocaleChange={setLocale}
+        translations={APP_MESSAGES}
+      >
         <AdminProvider theme={theme}>
           <TooltipProvider>
             <ToastProvider>{children}</ToastProvider>

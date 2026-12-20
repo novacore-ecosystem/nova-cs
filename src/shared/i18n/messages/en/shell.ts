@@ -1,0 +1,21 @@
+export const shell = {
+  appSwitcher: "NovaCore applications",
+  searchPlaceholder: "Search or jump to…",
+  toggleTheme: "Toggle theme",
+  lightTheme: "Switch to light theme",
+  darkTheme: "Switch to dark theme",
+  resetDemo: "Reset demo data",
+  demoReset: "Demo data reset",
+  demoReloading: "Reloading the sample workspace",
+  signOut: "Sign out",
+  nav: {
+    overview: "Overview",
+    customers: "Customers",
+    conversations: "Conversations",
+    requests: "Contact requests",
+    mailbox: "Support email",
+    insightsSetup: "Insights & setup",
+    analytics: "Response analytics",
+    settings: "Settings",
+  },
+} as const;

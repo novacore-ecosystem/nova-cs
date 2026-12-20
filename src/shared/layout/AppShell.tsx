@@ -25,6 +25,7 @@ import { APP } from "@/shared/layout/app-config";
 import { SUITE_APPS } from "@/shared/layout/suite-apps";
 import { buildBreadcrumb, buildNavigation } from "@/shared/layout/navigation";
 import { useSidebarPreferences } from "@/shared/layout/useSidebarPreferences";
+import { useT } from "@/shared/i18n";
 import { useToast } from "@/shared/toast";
 import { useThemeMode } from "@/shared/theme";
 import { resetDb } from "@/services/mock/mock-db";
@@ -51,6 +52,7 @@ function ShellBrand({
 }: {
   onSelect: (application: ApplicationDefinition) => void;
 }) {
+  const t = useT();
   const { sidebarCollapsed } = useAdminLayout();
   if (sidebarCollapsed) return <ShellLogo />;
 
@@ -59,7 +61,7 @@ function ShellBrand({
       applications={SUITE_APPS}
       currentId={APP.id}
       onSelect={onSelect}
-      label="NovaCore applications"
+      label={t("shell.appSwitcher")}
       className="-ml-1.5 text-sidebar-foreground hover:bg-sidebar-accent"
     />
   );
@@ -84,9 +86,10 @@ function ShellSidebar({
   onSelectApp,
   preferences,
 }: SidebarProps) {
+  const t = useT();
   const { sidebarCollapsed } = useAdminLayout();
   const user = useSessionUser();
-  const groups = useMemo(() => buildNavigation(), []);
+  const groups = useMemo(() => buildNavigation(t), [t]);
   return (
     <AdminSidebar
       groups={groups}
@@ -106,7 +109,7 @@ function ShellSidebar({
           }}
           items={menuItems}
           onLogout={onLogout}
-          logoutLabel="Sign out"
+          logoutLabel={t("shell.signOut")}
           align="start"
         />
       }
@@ -123,13 +126,14 @@ interface AppShellProps {
 export function AppShell({ children, notifications }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const t = useT();
   const toast = useToast();
   const user = useSessionUser();
   const { theme, toggleTheme } = useThemeMode();
   const palette = useCommandPalette();
   const preferences = useSidebarPreferences();
   const [signingOut, setSigningOut] = useState(false);
-  const groups = useMemo(() => buildNavigation(), []);
+  const groups = useMemo(() => buildNavigation(t), [t]);
 
   const signOut = async () => {
     setSigningOut(true);
@@ -143,15 +147,14 @@ export function AppShell({ children, notifications }: AppShellProps) {
 
   const resetDemoData = () => {
     resetDb();
-    toast.info("Demo data reset", "Reloading the sample workspace");
+    toast.info(t("shell.demoReset"), t("shell.demoReloading"));
     setTimeout(() => window.location.reload(), 600);
   };
 
   const menuItems: UserProfileMenuItem[] = [
     {
       key: "theme",
-      label:
-        theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+      label: theme === "dark" ? t("shell.lightTheme") : t("shell.darkTheme"),
       icon:
         theme === "dark" ? (
           <Sun className="size-4" />
@@ -162,7 +165,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
     },
     {
       key: "reset",
-      label: "Reset demo data",
+      label: t("shell.resetDemo"),
       icon: <Database className="size-4" />,
       onSelect: resetDemoData,
     },
@@ -189,14 +192,14 @@ export function AppShell({ children, notifications }: AppShellProps) {
       localeSwitcher={<ShellLocaleSwitcher />}
       breadcrumb={
         <div className="hidden min-w-0 md:block">
-          <AdminBreadcrumb items={buildBreadcrumb(pathname)} />
+          <AdminBreadcrumb items={buildBreadcrumb(pathname, t)} />
         </div>
       }
       notifications={notifications}
       themeToggle={
         <button
           type="button"
-          aria-label="Toggle theme"
+          aria-label={t("shell.toggleTheme")}
           onClick={toggleTheme}
           className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
@@ -217,7 +220,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
           }}
           items={menuItems}
           onLogout={signOut}
-          logoutLabel="Sign out"
+          logoutLabel={t("shell.signOut")}
           loading={signingOut}
         />
       }
@@ -228,7 +231,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
         className="hidden w-full max-w-sm items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent lg:flex"
       >
         <Search className="size-4 shrink-0" />
-        <span className="flex-1 text-left">Search or jump to…</span>
+        <span className="flex-1 text-left">{t("shell.searchPlaceholder")}</span>
         <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium">
           Ctrl K
         </kbd>
@@ -256,7 +259,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
         actions={[
           {
             id: "toggle-theme",
-            label: "Toggle theme",
+            label: t("shell.toggleTheme"),
             onSelect: toggleTheme,
           },
         ]}
