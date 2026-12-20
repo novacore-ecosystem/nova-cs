@@ -1,3 +1,17 @@
+export interface Page<T> {
+  items: T[];
+  total: number;
+  pageNumber: number;
+  pageSize: number;
+}
+
+export interface PageQuery {
+  pageNumber: number;
+  pageSize: number;
+}
+
+// Conversations
+
 export type ConversationStatus = "Waiting" | "Open" | "Closed";
 
 export interface ChatMessage {
@@ -5,6 +19,21 @@ export interface ChatMessage {
   from: "visitor" | "agent" | "system";
   author: string;
   text: string;
+  at: string;
+}
+
+export interface ConversationNote {
+  id: string;
+  author: string;
+  text: string;
+  at: string;
+}
+
+export interface ConversationFile {
+  id: string;
+  name: string;
+  sizeKb: number;
+  sentBy: string;
   at: string;
 }
 
@@ -16,8 +45,21 @@ export interface Conversation {
   status: ConversationStatus;
   assignee: string | null;
   messages: ChatMessage[];
+  tags: string[];
+  notes: ConversationNote[];
+  files: ConversationFile[];
+  flagged: boolean;
+  /** Visitor messages the agent has not opened yet */
+  unread: number;
   updatedAt: string;
 }
+
+export type ConversationTab =
+  "Unassigned" | "Mine" | "Open" | "Closed" | "Flagged";
+
+export type ConversationCounts = Record<ConversationTab, number>;
+
+// Contact requests
 
 export type RequestStatus = "New" | "Assigned" | "Replied" | "Closed";
 
@@ -48,20 +90,67 @@ export interface ContactRequest {
   receivedAt: string;
 }
 
+export type RequestTab =
+  "All" | "Unseen" | "Awaiting" | "Replied" | "Closed" | "NoReply";
+
+export type RequestCounts = Record<RequestTab, number>;
+
+export interface RequestQuery extends PageQuery {
+  tab: RequestTab;
+  search: string;
+  form: string;
+  /** Agent name, "none" for unassigned, empty for anyone */
+  assignee: string;
+  /** Inclusive dates as yyyy-mm-dd, empty for open ended */
+  from: string;
+  to: string;
+  sort: "newest" | "oldest";
+}
+
+export type RequestBulkAction = "seen" | "assign" | "close";
+
+// Mailbox
+
+export type MailFolder = "Inbox" | "Sent" | "Archive" | "Spam";
+
+export interface MailMessage {
+  id: string;
+  from: string;
+  to: string;
+  at: string;
+  body: string;
+  outgoing: boolean;
+}
+
 export interface MailThread {
   id: string;
+  folder: MailFolder;
   from: string;
   subject: string;
   snippet: string;
   unread: boolean;
+  starred: boolean;
+  messages: MailMessage[];
   receivedAt: string;
 }
 
 export interface MailboxInfo {
   connected: boolean;
   address: string;
-  threads: MailThread[];
 }
+
+export interface MailQuery extends PageQuery {
+  folder: MailFolder;
+  search: string;
+  unreadOnly: boolean;
+}
+
+export type MailFolderCounts = Record<
+  MailFolder,
+  { total: number; unread: number }
+>;
+
+// Settings
 
 export type RoutingMode = "RoundRobin" | "LeastBusy" | "Manual";
 
@@ -84,17 +173,72 @@ export interface SupportSettings {
   origins: string[];
 }
 
+// Analytics
+
+export type Granularity = "day" | "week" | "month" | "year";
+
+export interface AnalyticsQuery {
+  granularity: Granularity;
+  /** Any date inside the wanted period, yyyy-mm-dd */
+  anchor: string;
+}
+
+export type MetricUnit = "count" | "seconds" | "percent" | "score";
+
+export interface AnalyticsKpi {
+  key: string;
+  label: string;
+  value: number;
+  previous: number;
+  unit: MetricUnit;
+  /** True when a lower number is the better result */
+  lowerIsBetter: boolean;
+}
+
 export interface AnalyticsPoint {
-  day: string;
+  label: string;
   conversations: number;
+  resolved: number;
+  requests: number;
   firstResponseSec: number;
 }
 
-export interface AnalyticsSummary {
-  points: AnalyticsPoint[];
+export interface AgentStat {
+  name: string;
+  handled: number;
   avgFirstResponseSec: number;
+  csat: number;
   resolvedRate: number;
-  total: number;
+}
+
+export interface AnalyticsReport {
+  periodLabel: string;
+  previousLabel: string;
+  kpis: AnalyticsKpi[];
+  points: AnalyticsPoint[];
+  channels: { label: string; value: number }[];
+  /** Rows are weekdays Mon to Sun, columns are 2 hour blocks from 06:00 */
+  heatmap: number[][];
+  agents: AgentStat[];
+  sources: { label: string; count: number }[];
+}
+
+// Overview
+
+export type AttentionKind = "chat" | "request" | "mail";
+
+export interface AttentionItem {
+  id: string;
+  kind: AttentionKind;
+  title: string;
+  detail: string;
+  at: string;
+  href: string;
+}
+
+export interface TeamLoad {
+  agent: string;
+  open: number;
 }
 
 export interface OverviewStats {
@@ -103,4 +247,9 @@ export interface OverviewStats {
   open: number;
   newRequests: number;
   unreadMail: number;
+  resolvedToday: number;
+  avgFirstResponseSec: number;
+  longestWaitMin: number;
+  attention: AttentionItem[];
+  team: TeamLoad[];
 }

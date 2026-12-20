@@ -1,8 +1,21 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
-import type { SupportSettings } from "@/services/cs/cs.types";
+import type {
+  AnalyticsQuery,
+  ConversationTab,
+  MailFolder,
+  MailQuery,
+  RequestBulkAction,
+  RequestQuery,
+  SupportSettings,
+} from "@/services/cs/cs.types";
 import { getServices } from "@/services/registry";
 import { keys } from "@/shared/lib/query/keys";
 
@@ -23,41 +36,98 @@ export function useOverviewQuery(agent: string) {
   });
 }
 
-export function useConversationsQuery() {
+// Conversations
+
+export function useConversationsQuery(tab: ConversationTab, agent: string) {
   return useQuery({
-    queryKey: keys.conversations,
-    queryFn: () => services().conversations.list(),
+    queryKey: [...keys.conversations, "list", tab, agent],
+    queryFn: () => services().conversations.list(tab, agent),
+    refetchInterval: 8_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useConversationCountsQuery(agent: string) {
+  return useQuery({
+    queryKey: [...keys.conversations, "counts", agent],
+    queryFn: () => services().conversations.counts(agent),
     refetchInterval: 8_000,
   });
 }
 
 export function useConversationActions(agent: string) {
   const invalidate = useInvalidate(keys.conversations, keys.overview);
+  const conversations = () => services().conversations;
   const accept = useMutation({
-    mutationFn: (id: string) => services().conversations.accept(id, agent),
+    mutationFn: (id: string) => conversations().accept(id, agent),
     onSuccess: invalidate,
   });
   const transfer = useMutation({
     mutationFn: (v: { id: string; to: string }) =>
-      services().conversations.transfer(v.id, v.to),
+      conversations().transfer(v.id, v.to),
     onSuccess: invalidate,
   });
   const reply = useMutation({
     mutationFn: (v: { id: string; text: string }) =>
-      services().conversations.reply(v.id, agent, v.text),
+      conversations().reply(v.id, agent, v.text),
     onSuccess: invalidate,
   });
   const close = useMutation({
-    mutationFn: (id: string) => services().conversations.close(id),
+    mutationFn: (id: string) => conversations().close(id),
     onSuccess: invalidate,
   });
-  return { accept, transfer, reply, close };
+  const markRead = useMutation({
+    mutationFn: (id: string) => conversations().markRead(id),
+    onSuccess: invalidate,
+  });
+  const setTags = useMutation({
+    mutationFn: (v: { id: string; tags: string[] }) =>
+      conversations().setTags(v.id, v.tags),
+    onSuccess: invalidate,
+  });
+  const addNote = useMutation({
+    mutationFn: (v: { id: string; text: string }) =>
+      conversations().addNote(v.id, agent, v.text),
+    onSuccess: invalidate,
+  });
+  const toggleFlag = useMutation({
+    mutationFn: (id: string) => conversations().toggleFlag(id),
+    onSuccess: invalidate,
+  });
+  return {
+    accept,
+    transfer,
+    reply,
+    close,
+    markRead,
+    setTags,
+    addNote,
+    toggleFlag,
+  };
 }
 
-export function useRequestsQuery() {
+// Contact requests
+
+export function useRequestsQuery(query: RequestQuery) {
   return useQuery({
-    queryKey: keys.requests,
-    queryFn: () => services().requests.list(),
+    queryKey: [...keys.requests, "page", query],
+    queryFn: () => services().requests.search(query),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useRequestCountsQuery() {
+  return useQuery({
+    queryKey: [...keys.requests, "counts"],
+    queryFn: () => services().requests.counts(),
+  });
+}
+
+export function useRequestFormsQuery() {
+  return useQuery({
+    queryKey: [...keys.requests, "forms"],
+    queryFn: () => services().requests.forms(),
+    staleTime: 5 * 60_000,
   });
 }
 
@@ -80,28 +150,79 @@ export function useRequestActions(agent: string) {
     mutationFn: (id: string) => services().requests.close(id),
     onSuccess: invalidate,
   });
-  return { assign, markSeen, reply, close };
+  const bulk = useMutation({
+    mutationFn: (v: { ids: string[]; action: RequestBulkAction }) =>
+      services().requests.bulk(v.ids, v.action, agent),
+    onSuccess: invalidate,
+  });
+  return { assign, markSeen, reply, close, bulk };
 }
+
+// Mail
 
 export function useMailboxQuery() {
   return useQuery({
-    queryKey: keys.mailbox,
-    queryFn: () => services().admin.getMailbox(),
+    queryKey: [...keys.mailbox, "info"],
+    queryFn: () => services().mail.getMailbox(),
+  });
+}
+
+export function useMailCountsQuery() {
+  return useQuery({
+    queryKey: [...keys.mailbox, "counts"],
+    queryFn: () => services().mail.counts(),
+  });
+}
+
+export function useMailThreadsQuery(query: MailQuery) {
+  return useQuery({
+    queryKey: [...keys.mailbox, "page", query],
+    queryFn: () => services().mail.search(query),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useMailThreadQuery(id: string | null) {
+  return useQuery({
+    queryKey: [...keys.mailbox, "thread", id],
+    queryFn: () => services().mail.get(id ?? ""),
+    enabled: id !== null,
   });
 }
 
 export function useMailboxActions() {
   const invalidate = useInvalidate(keys.mailbox, keys.overview);
+  const mail = () => services().mail;
   const connect = useMutation({
-    mutationFn: (address: string) => services().admin.connectMailbox(address),
+    mutationFn: (address: string) => mail().connect(address),
     onSuccess: invalidate,
   });
   const disconnect = useMutation({
-    mutationFn: () => services().admin.disconnectMailbox(),
+    mutationFn: () => mail().disconnect(),
     onSuccess: invalidate,
   });
-  return { connect, disconnect };
+  const markRead = useMutation({
+    mutationFn: (v: { id: string; read: boolean }) =>
+      mail().markRead(v.id, v.read),
+    onSuccess: invalidate,
+  });
+  const move = useMutation({
+    mutationFn: (v: { id: string; folder: MailFolder }) =>
+      mail().move(v.id, v.folder),
+    onSuccess: invalidate,
+  });
+  const toggleStar = useMutation({
+    mutationFn: (id: string) => mail().toggleStar(id),
+    onSuccess: invalidate,
+  });
+  const reply = useMutation({
+    mutationFn: (v: { id: string; text: string }) => mail().reply(v.id, v.text),
+    onSuccess: invalidate,
+  });
+  return { connect, disconnect, markRead, move, toggleStar, reply };
 }
+
+// Settings and analytics
 
 export function useSettingsQuery() {
   return useQuery({
@@ -119,9 +240,10 @@ export function useSaveSettingsMutation() {
   });
 }
 
-export function useAnalyticsQuery() {
+export function useAnalyticsQuery(query: AnalyticsQuery) {
   return useQuery({
-    queryKey: keys.analytics,
-    queryFn: () => services().admin.getAnalytics(),
+    queryKey: [...keys.analytics, query],
+    queryFn: () => services().admin.getAnalytics(query),
+    placeholderData: keepPreviousData,
   });
 }

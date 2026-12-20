@@ -1,15 +1,14 @@
 import {
-  seedAnalytics,
   seedConversations,
   seedMailThreads,
   seedRequests,
   seedSettings,
 } from "@/services/cs/mock/seed";
 import type {
-  AnalyticsSummary,
   ContactRequest,
   Conversation,
   MailboxInfo,
+  MailThread,
   SupportSettings,
 } from "@/services/cs/cs.types";
 
@@ -20,11 +19,11 @@ export interface MockDb {
   requests: ContactRequest[];
   mailbox: MailboxInfo;
   settings: SupportSettings;
-  analytics: AnalyticsSummary;
+  threads: MailThread[];
 }
 
 export const MOCK_DB_STORAGE_KEY = "nova-cs.mock-db";
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 let current: MockDb | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -35,13 +34,9 @@ function createSeed(): MockDb {
     seq: 100,
     conversations: seedConversations(),
     requests: seedRequests(),
-    mailbox: {
-      connected: true,
-      address: "support@acme-retail.example",
-      threads: seedMailThreads(),
-    },
+    mailbox: { connected: true, address: "support@acme-retail.example" },
+    threads: seedMailThreads(),
     settings: seedSettings(),
-    analytics: seedAnalytics(),
   };
 }
 

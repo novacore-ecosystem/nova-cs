@@ -1,0 +1,164 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+} from "@novacore-ecosystem/frontend-next-shadcn";
+
+import {
+  useConversationActions,
+  useConversationCountsQuery,
+  useConversationsQuery,
+  useOverviewQuery,
+} from "@/features/support/api/support.queries";
+import { buildConversationSections } from "@/features/support/components/ConversationsPage/ConversationSections";
+import { ConversationList } from "@/features/support/components/ConversationsPage/ConversationList";
+import { ConversationThread } from "@/features/support/components/ConversationsPage/ConversationThread";
+import type { ConversationTab } from "@/services/cs/cs.types";
+import { useCan, useSessionUser } from "@/shared/auth";
+import { Permissions } from "@/shared/authorization/permissions";
+import { ChatAside, ChatLayout } from "@/shared/chat-layout";
+import { errorMessage } from "@/shared/lib/error-message";
+import { useToast } from "@/shared/toast";
+import { ViewOnlyBadge } from "@/shared/ui";
+
+export function ConversationsPage() {
+  const user = useSessionUser();
+  const toast = useToast();
+  const canReply = useCan()(Permissions.Conversation.Reply);
+  const actions = useConversationActions(user.name);
+  const counts = useConversationCountsQuery(user.name).data;
+  const team = (useOverviewQuery(user.name).data?.team ?? []).map(t => t.agent);
+  const [tab, setTab] = useState<ConversationTab>("Unassigned");
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const query = useConversationsQuery(tab, user.name);
+
+  const items = useMemo(
+    () => {
+      const term = search.trim().toLowerCase();
+      return (query.data ?? []).filter(
+        c =>
+          !term ||
+        c.visitor.toLowerCase().includes(term) ||
+        c.page.toLowerCase().includes(term) ||
+        c.tags.some(t => t.includes(term)),
+      );
+    },
+    [query.data, search]);
+  const selected = items.find(c => c.id === selectedId) ?? null;
+
+  const run = async (action: () => Promise<unknown>, done?: string) => {
+    try {
+      await action();
+      if (done) toast.success(done);
+    } catch (e) {
+      toast.error("Could not complete", errorMessage(e));
+    }
+  };
+
+  const open = (id: string) => {
+    setSelectedId(id);
+    setHighlightId(null);
+    void actions.markRead.mutateAsync(id);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Conversations"
+        description="Live chats from your website visitors."
+        actions={canReply ? null : <ViewOnlyBadge />}
+      />
+      {query.isError ? (
+        <ErrorState onRetry={() => void query.refetch()} />
+      ) : null}
+      {query.isLoading ? <LoadingState /> : null}
+      {query.data ? (
+        <ChatLayout
+          hasSelection={selected !== null}
+          onBack={() => setSelectedId(null)}
+          list={
+            <ConversationList
+              tab={tab}
+              onTabChange={setTab}
+              counts={counts}
+              search={search}
+              onSearchChange={setSearch}
+              items={items}
+              selectedId={selectedId}
+              onSelect={open}
+            />
+          }
+          thread={
+            selected ? (
+              <ConversationThread
+                conversation={selected}
+                me={user.name}
+                canReply={canReply}
+                team={team}
+                highlightId={highlightId}
+                onAccept={() =>
+                  run(
+                    () => actions.accept.mutateAsync(selected.id),
+                    "You joined")
+                }
+                onClose={() =>
+                  run(
+                    () => actions.close.mutateAsync(selected.id),
+                    "Conversation closed")
+                }
+                onTransfer={to =>
+                  run(
+                    () => actions.transfer.mutateAsync({ id: selected.id, to }),
+                    `Transferred to ${to}`)
+                }
+                onToggleFlag={() =>
+                  run(() => actions.toggleFlag.mutateAsync(selected.id))
+                }
+                onSend={text =>
+                  run(() =>
+                    actions.reply.mutateAsync({ id: selected.id, text }),
+                  )
+                }
+              />
+            ) : (
+              <EmptyState
+                title="Select a conversation"
+                description="Pick one from the list to read and answer it."
+              />
+            )
+          }
+          aside={
+            selected ? (
+              <ChatAside
+                key={selected.id}
+                sections={buildConversationSections({
+                  conversation: selected,
+                  canWrite: canReply,
+                  onAddNote: text =>
+                    run(
+                      () =>
+                        actions.addNote.mutateAsync({
+                          id: selected.id,
+                          text,
+                        }),
+                      "Note added"),
+                  onSetTags: tags =>
+                    run(() =>
+                      actions.setTags.mutateAsync({ id: selected.id, tags }),
+                    ),
+                  onJumpTo: setHighlightId,
+                })}
+              />
+            ) : null
+          }
+        />
+      ) : null}
+    </>
+  );
+}

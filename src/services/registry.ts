@@ -1,10 +1,12 @@
 import type {
   ConversationService,
+  MailService,
   RequestService,
   SupportAdminService,
 } from "@/services/cs/cs.service";
 import {
   mockConversationService,
+  mockMailService,
   mockRequestService,
   mockSupportAdminService,
 } from "@/services/cs/mock/mock-support.service";
@@ -12,6 +14,7 @@ import {
 export interface Services {
   conversations: ConversationService;
   requests: RequestService;
+  mail: MailService;
   admin: SupportAdminService;
 }
 
@@ -22,6 +25,7 @@ export interface Services {
 const services: Services = {
   conversations: mockConversationService,
   requests: mockRequestService,
+  mail: mockMailService,
   admin: mockSupportAdminService,
 };
 
