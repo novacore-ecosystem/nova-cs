@@ -11,3 +11,22 @@ Support agents of a customer tenant use it all day to answer the customers of th
 ## Place in NovaCore
 Product app. Intended backend: the chat service (and a mail path to be decided). Visitors reach it through the chat widget embedded in `nova-landing` or in a customer site.
 Status: Mockup.
+
+## Stack
+Next.js 15 (App Router), React 18, TypeScript strict, TanStack Query, react-hook-form + zod, Tailwind, shared packages from `frontend-foundation` and `frontend-nextjs`. Mock-first: all data comes from an in-memory mock backend in `src/services/**/mock`; the backend will follow the contract defined by these screens.
+
+## Run (WSL, Node 22, Yarn 4)
+```bash
+yarn install
+cp .env.example .env.local   # AUTH_MODE=mock for the local demo
+yarn dev                     # http://localhost:3004
+yarn typecheck && yarn lint && yarn test && yarn build
+yarn format
+```
+
+## Demo sign-in (`AUTH_MODE=mock`, never accepted in production builds)
+`lead` (everything), `agent` (answer chats and requests), `viewer` (read only).
+Any non-empty password works. Use the profile menu to reset demo data.
+
+## Docs and tasks
+`Tasks/README.md` lists open work. Docs live in `local-docs/`.
