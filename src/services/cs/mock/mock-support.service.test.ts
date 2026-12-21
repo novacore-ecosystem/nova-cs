@@ -5,7 +5,7 @@ import {
   mockMailService as mail,
   mockRequestService as requests,
   mockSupportAdminService as admin,
-} from "@/services/cs/mock/mock-support.service";
+} from "./mock-support.service";
 import type { RequestQuery } from "@/services/cs/cs.types";
 import { resetDb } from "@/services/mock/mock-db";
 

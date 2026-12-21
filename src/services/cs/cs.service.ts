@@ -17,7 +17,7 @@ import type {
   RequestQuery,
   SupportSettings,
   TransferRequest,
-} from "@/services/cs/cs.types";
+} from "./cs.types";
 
 export interface ConversationService {
   list(tab: ConversationTab, agent: string): Promise<Conversation[]>;

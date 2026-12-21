@@ -13,8 +13,8 @@ import type {
   RequestCounts,
   RequestTab,
 } from "@/services/cs/cs.types";
-import { buildReport } from "@/services/cs/mock/analytics";
-import { AGENTS } from "@/services/cs/mock/seed";
+import { buildReport } from "./analytics";
+import { AGENTS } from "./seed";
 
 const VISITOR_REPLIES = [
   "Thanks, that helps a lot!",

@@ -1,6 +1,6 @@
-export { AnalyticsPage } from "@/features/support/components/AnalyticsPage";
-export { ConversationsPage } from "@/features/support/components/ConversationsPage";
-export { MailboxPage } from "@/features/support/components/MailboxPage";
-export { RequestsPage } from "@/features/support/components/RequestsPage";
-export { SettingsPage } from "@/features/support/components/SettingsPage";
-export { WorkspaceShell } from "@/features/support/components/WorkspaceShell";
+export { AnalyticsPage } from "./components/analytics-page";
+export { ConversationsPage } from "./components/conversations-page";
+export { MailboxPage } from "./components/mailbox-page";
+export { RequestsPage } from "./components/requests-page";
+export { SettingsPage } from "./components/settings-page";
+export { WorkspaceShell } from "./components/workspace-shell";
