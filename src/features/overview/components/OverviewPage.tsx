@@ -92,9 +92,7 @@ export function OverviewPage() {
               {t("overview.needsAttention")}
             </h2>
             <span className="text-xs text-muted-foreground">
-              {t(
-"overview.longestWait",
-{
+              {t("overview.longestWait", {
                 wait: duration(stats.longestWaitMin),
                 resolved: stats.resolvedToday,
               })}
@@ -143,9 +141,7 @@ export function OverviewPage() {
               {t("overview.yourRole")}
             </h2>
             <p className="mb-3 text-xs text-muted-foreground">
-              {t(
-"overview.roleIn",
-{
+              {t("overview.roleIn", {
                 role: user.roles[0],
                 tenant: user.tenant.name,
               })}

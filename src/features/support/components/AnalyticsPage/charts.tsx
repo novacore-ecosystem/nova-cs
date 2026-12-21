@@ -98,9 +98,7 @@ export function VolumeChart({ points }: { points: AnalyticsPoint[] }) {
         return (
           <g key={p.label + i}>
             <title>
-              {t(
-"analytics.pointTitle",
-{
+              {t("analytics.pointTitle", {
                 label: p.label,
                 conversations: p.conversations,
                 resolved: p.resolved,
@@ -233,9 +231,7 @@ export function Heatmap({ rows }: { rows: number[][] }) {
               key={block}
               className="h-6 rounded-sm bg-primary"
               style={{ opacity: 0.08 + (value / max) * 0.92 }}
-              title={t(
-"analytics.cellTitle",
-{
+              title={t("analytics.cellTitle", {
                 day: t(`analytics.day${DAYS[day]}`),
                 hour: String(6 + block * 2).padStart(2, "0"),
                 value,

@@ -67,9 +67,7 @@ function KpiTile({ kpi, vs }: { kpi: AnalyticsKpi; vs: string }) {
       </p>
       <p
         className={`mt-1 flex items-center gap-1 text-xs ${tone}`}
-        title={t(
-"analytics.was",
-{
+        title={t("analytics.was", {
           value: formatValue(kpi, kpi.previous),
           period: vs,
         })}
