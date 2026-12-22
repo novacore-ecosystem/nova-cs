@@ -48,7 +48,8 @@ export function RequestDetailSheet({
     },
     // Opening a request marks it as seen once
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [r?.id]);
+    [r?.id],
+  );
 
   const isClosed = r?.status === "Closed";
   const canWriteReply = !!r && !isClosed && r.status !== "Replied";

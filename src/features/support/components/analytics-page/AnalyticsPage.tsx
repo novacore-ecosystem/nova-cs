@@ -17,12 +17,7 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { useAnalyticsQuery } from "@/features/support/api/support.queries";
-import {
-  ChannelBar,
-  Heatmap,
-  ResponseChart,
-  VolumeChart,
-} from "./charts";
+import { ChannelBar, Heatmap, ResponseChart, VolumeChart } from "./charts";
 import { shiftAnchor } from "@/shared/lib/period";
 import type { AnalyticsKpi, Granularity } from "@/services/cs/cs.types";
 import { SampleDataBadge } from "@/shared/ui";

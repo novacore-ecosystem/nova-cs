@@ -79,10 +79,7 @@ export function periodOf(granularity: Granularity, anchorIso: string): Period {
   if (granularity === "month") {
     const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
     const length = new Date(
-      Date.UTC(
-        d.getUTCFullYear(),
-        d.getUTCMonth() + 1,
-        0),
+      Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0),
     ).getUTCDate();
     return {
       start,
@@ -114,31 +111,30 @@ function pointsOf(granularity: Granularity, anchor: string): AnalyticsPoint[] {
   const random = seededRandom(
     (Math.floor(period.start / 1000) % 1_000_003) + granularity.length,
   );
-  return Array.from(
-    { length: period.length },
-    (_, i) => {
-      const weekday =
+  return Array.from({ length: period.length }, (_, i) => {
+    const weekday =
       granularity === "week"
         ? i
         : (new Date(period.start + i * period.unit).getUTCDay() + 6) % 7;
-      const isWeekend =
+    const isWeekend =
       granularity !== "year" && granularity !== "day" && weekday >= 5;
-      const hourCurve =
+    const hourCurve =
       granularity === "day"
         ? Math.max(0.05, Math.sin(((i - 6) / 16) * Math.PI))
         : 1;
-      const base = SCALE[granularity] * hourCurve * (isWeekend ? 0.45 : 1);
-      const conversations = Math.max(
-        0,
-        Math.round(base * (0.7 + random() * 0.6)));
-      return {
-        label: period.label(i),
-        conversations,
-        resolved: Math.round(conversations * (0.8 + random() * 0.15)),
-        requests: Math.round(conversations * (0.25 + random() * 0.2)),
-        firstResponseSec: Math.round(55 + random() * 120),
-      };
-    });
+    const base = SCALE[granularity] * hourCurve * (isWeekend ? 0.45 : 1);
+    const conversations = Math.max(
+      0,
+      Math.round(base * (0.7 + random() * 0.6)),
+    );
+    return {
+      label: period.label(i),
+      conversations,
+      resolved: Math.round(conversations * (0.8 + random() * 0.15)),
+      requests: Math.round(conversations * (0.25 + random() * 0.2)),
+      firstResponseSec: Math.round(55 + random() * 120),
+    };
+  });
 }
 
 const sum = (points: AnalyticsPoint[], pick: (p: AnalyticsPoint) => number) =>
@@ -165,7 +161,8 @@ function kpisOf(points: AnalyticsPoint[], previous: AnalyticsPoint[]) {
     label: string,
     unit: AnalyticsKpi["unit"],
     lowerIsBetter: boolean,
-    pick: (s: typeof now) => number): AnalyticsKpi => ({
+    pick: (s: typeof now) => number,
+  ): AnalyticsKpi => ({
     key,
     label,
     unit,
@@ -174,36 +171,17 @@ function kpisOf(points: AnalyticsPoint[], previous: AnalyticsPoint[]) {
     previous: pick(before),
   });
   return [
-    kpi(
-      "conversations",
-      "Conversations",
-      "count",
-      false,
-      s => s.conversations),
-    kpi(
-      "requests",
-      "Contact requests",
-      "count",
-      false,
-      s => s.requests),
+    kpi("conversations", "Conversations", "count", false, s => s.conversations),
+    kpi("requests", "Contact requests", "count", false, s => s.requests),
     kpi(
       "firstResponse",
       "First response time",
       "seconds",
       true,
-      s => s.firstResponse),
-    kpi(
-      "resolution",
-      "Resolution rate",
-      "percent",
-      false,
-      s => s.resolution),
-    kpi(
-      "csat",
-      "Customer satisfaction",
-      "score",
-      false,
-      s => s.csat),
+      s => s.firstResponse,
+    ),
+    kpi("resolution", "Resolution rate", "percent", false, s => s.resolution),
+    kpi("csat", "Customer satisfaction", "score", false, s => s.csat),
   ];
 }
 
@@ -217,13 +195,11 @@ export function buildReport(query: AnalyticsQuery): AnalyticsReport {
   const random = seededRandom(Math.floor(period.start / 1000) % 999_983);
 
   const heatmap = WEEKDAYS.map((_, day) =>
-    Array.from(
-      { length: 9 },
-      (_, block) => {
-        const peak = Math.sin(((block + 0.5) / 9) * Math.PI);
-        const weekend = day >= 5 ? 0.35 : 1;
-        return Math.round(peak * weekend * (6 + random() * 10));
-      }),
+    Array.from({ length: 9 }, (_, block) => {
+      const peak = Math.sin(((block + 0.5) / 9) * Math.PI);
+      const weekend = day >= 5 ? 0.35 : 1;
+      return Math.round(peak * weekend * (6 + random() * 10));
+    }),
   );
   const shares = [0.34, 0.28, 0.22, 0.16];
   const agents = AGENT_NAMES.map((name, i) => ({

@@ -106,12 +106,10 @@ export function RequestsPage() {
     );
 
   const bulk = (action: "seen" | "assign" | "close", done: string) =>
-    run(
-      async () => {
-        await actions.bulk.mutateAsync({ ids: selected, action });
-        setSelected([]);
-      },
-      done);
+    run(async () => {
+      await actions.bulk.mutateAsync({ ids: selected, action });
+      setSelected([]);
+    }, done);
 
   const isFiltered = !!(
     query.search ||
@@ -420,7 +418,8 @@ export function RequestsPage() {
         onReply={(id, text) =>
           run(
             () => actions.reply.mutateAsync({ id, text }),
-            t("requests.replySent"))
+            t("requests.replySent"),
+          )
         }
         onCloseRequest={id =>
           run(() => actions.close.mutateAsync(id), t("requests.closedToast"))

@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useMemo, type ReactNode } from "react";
 import { Building2, Database, Moon, Search, Sun } from "lucide-react";
 import {
   AdminBreadcrumb,
@@ -14,12 +13,10 @@ import {
   LocaleSwitcher,
   UserProfile,
   useAdminLayout,
-  useCommandPalette,
   type ApplicationDefinition,
   type UserProfileMenuItem,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import { authService } from "@/features/auth";
 import { useSessionUser } from "@/shared/auth";
 import { APP } from "@/shared/layout/app-config";
 import { SUITE_APPS } from "@/shared/layout/suite-apps";
@@ -30,9 +27,8 @@ import {
 } from "@/shared/layout/navigation";
 import { useSidebarPreferences } from "@/shared/layout/useSidebarPreferences";
 import { useT } from "@/shared/i18n";
-import { useToast } from "@/shared/toast";
-import { useThemeMode } from "@/shared/theme";
-import { resetDb } from "@/services/mock/mock-db";
+
+import { useAppShell } from "./useAppShell";
 
 function ShellLogo() {
   const { sidebarCollapsed } = useAdminLayout();
@@ -141,46 +137,28 @@ export function AppShell({
   notifications,
   navigationBadges = NO_BADGES,
 }: AppShellProps) {
-  const pathname = usePathname();
-  const router = useRouter();
   const t = useT();
-  const toast = useToast();
-  const user = useSessionUser();
-  const { theme, toggleTheme } = useThemeMode();
-  const palette = useCommandPalette();
-  const preferences = useSidebarPreferences();
-  const [signingOut, setSigningOut] = useState(false);
-  const groups = useMemo(() => buildNavigation(t, navigationBadges), [
-    t,
-    navigationBadges,
-  ]);
-
-  const signOut = async () => {
-    setSigningOut(true);
-    try {
-      await authService.logout();
-    } finally {
-      router.replace("/login");
-      router.refresh();
-    }
-  };
-
-  const resetDemoData = () => {
-    resetDb();
-    toast.info(t("shell.demoReset"), t("shell.demoReloading"));
-    setTimeout(() => window.location.reload(), 600);
-  };
+  const {
+    pathname,
+    user,
+    isDark,
+    toggleTheme,
+    palette,
+    preferences,
+    signingOut,
+    groups,
+    breadcrumbItems,
+    signOut,
+    resetDemoData,
+    openApplication,
+    navigateTo,
+  } = useAppShell(navigationBadges);
 
   const menuItems: UserProfileMenuItem[] = [
     {
       key: "theme",
-      label: theme === "dark" ? t("shell.lightTheme") : t("shell.darkTheme"),
-      icon:
-        theme === "dark" ? (
-          <Sun className="size-4" />
-        ) : (
-          <Moon className="size-4" />
-        ),
+      label: isDark ? t("shell.lightTheme") : t("shell.darkTheme"),
+      icon: isDark ? <Sun className="size-4" /> : <Moon className="size-4" />,
       onSelect: toggleTheme,
     },
     {
@@ -190,12 +168,6 @@ export function AppShell({
       onSelect: resetDemoData,
     },
   ];
-
-  const openApplication = (application: ApplicationDefinition) => {
-    if (application.id === APP.id) return;
-
-    window.open(application.href, "_blank", "noopener");
-  };
 
   const sidebar = (
     <ShellSidebar
@@ -213,7 +185,7 @@ export function AppShell({
       localeSwitcher={<ShellLocaleSwitcher />}
       breadcrumb={
         <div className="hidden min-w-0 md:block">
-          <AdminBreadcrumb items={buildBreadcrumb(pathname, t)} />
+          <AdminBreadcrumb items={breadcrumbItems} />
         </div>
       }
       notifications={notifications}
@@ -224,11 +196,7 @@ export function AppShell({
           onClick={toggleTheme}
           className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
-          {theme === "dark" ? (
-            <Sun className="size-4" />
-          ) : (
-            <Moon className="size-4" />
-          )}
+          {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
         </button>
       }
       userMenu={
@@ -276,7 +244,7 @@ export function AppShell({
         onOpenChange={palette.setOpen}
         navigationGroups={groups}
         permissions={user.permissions}
-        onNavigate={item => item.href && router.push(item.href)}
+        onNavigate={item => navigateTo(item.href)}
         actions={[
           {
             id: "toggle-theme",

@@ -171,7 +171,8 @@ export function ChannelBar({
 }) {
   const total = Math.max(
     1,
-    channels.reduce((s, c) => s + c.value, 0));
+    channels.reduce((s, c) => s + c.value, 0),
+  );
   return (
     <div className="space-y-3">
       <div className="flex h-3 overflow-hidden rounded-full bg-muted">
@@ -212,9 +213,7 @@ export function Heatmap({ rows }: { rows: number[][] }) {
     <div className="space-y-1 text-[10px] text-muted-foreground">
       <div className="grid grid-cols-[2rem_repeat(9,minmax(0,1fr))] gap-1">
         <span />
-        {Array.from(
-{ length: 9 },
-(_, i) => (
+        {Array.from({ length: 9 }, (_, i) => (
           <span key={i} className="text-center">
             {String(6 + i * 2).padStart(2, "0")}
           </span>

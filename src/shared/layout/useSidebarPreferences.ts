@@ -6,7 +6,8 @@ import { usePersistentState } from "@novacore-ecosystem/frontend-next-shadcn";
 export function useSidebarPreferences() {
   const [collapsed, setCollapsed] = usePersistentState<boolean>(
     "nova-cs.sidebar.collapsed",
-    false);
+    false,
+  );
   const [openGroupIds, setOpenGroupIds] = usePersistentState<
     Record<string, boolean>
   >("nova-cs.sidebar.groups", {});

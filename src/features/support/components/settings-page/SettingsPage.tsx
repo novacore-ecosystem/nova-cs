@@ -42,11 +42,9 @@ export function SettingsPage() {
   const [draft, setDraft] = useState<SupportSettings | null>(null);
   const [error, setError] = useState("");
 
-  useEffect(
-    () => {
-      if (query.data) setDraft(query.data);
-    },
-    [query.data]);
+  useEffect(() => {
+    if (query.data) setDraft(query.data);
+  }, [query.data]);
 
   const submit = async () => {
     if (!draft) return;
