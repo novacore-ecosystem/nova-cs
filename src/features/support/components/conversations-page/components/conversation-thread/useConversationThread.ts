@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useT } from "@/shared/i18n";
 
@@ -11,18 +11,12 @@ export function useConversationThread({
   me,
   canReply,
   highlightId,
-  visitorTyping,
   onSend,
 }: ConversationThreadProps) {
   const t = useT();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
-  const endRef = useRef<HTMLLIElement>(null);
-  // Messages that exist when a conversation opens do not animate
-  const baseline = useRef({ id: c.id, count: c.messages.length });
-  if (baseline.current.id !== c.id)
-    baseline.current = { id: c.id, count: c.messages.length };
 
   const isMine = c.assignee === me && c.status === "Open";
   const unassigned = c.status === "Waiting";
@@ -47,10 +41,6 @@ export function useConversationThread({
     c.assignee,
     t("chat.onPage", { page: c.page }),
   ].filter(Boolean);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [c.id, c.messages.length, visitorTyping]);
 
   useEffect(() => {
     if (highlightId)
@@ -79,8 +69,6 @@ export function useConversationThread({
     sending,
     transferOpen,
     setTransferOpen,
-    endRef,
-    baseline,
     unassigned,
     canCompose,
     canManage,

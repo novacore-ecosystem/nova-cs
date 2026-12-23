@@ -75,4 +75,11 @@ export const chat = {
   handoffNoMessage: "No message was left",
   handoffNew: "A conversation was transferred to you",
   handoffNewHint: "Open the Transferred to me tab",
+  recalled: "Message recalled",
+  recall: "Recall",
+  loadingMessages: "Loading messages",
+  timelineError: "Could not load the messages",
+  noMessages: "No messages yet",
+  retrySend: "Send again",
+  newMessages: "{{count}} new",
 } as const;

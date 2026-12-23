@@ -51,3 +51,27 @@
     animation: none;
   }
 }
+
+/* A reaction pops in when it is added */
+@keyframes reaction-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.reaction-pop {
+  display: inline-block;
+  animation: reaction-pop 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction-pop {
+    animation: none;
+  }
+}

@@ -78,4 +78,11 @@ export const chat: Messages<typeof en> = {
   handoffNoMessage: "Không có lời nhắn",
   handoffNew: "Có cuộc trò chuyện được chuyển cho bạn",
   handoffNewHint: "Mở tab Chuyển cho tôi",
+  recalled: "Tin nhắn đã thu hồi",
+  recall: "Thu hồi",
+  loadingMessages: "Đang tải tin nhắn",
+  timelineError: "Không tải được tin nhắn",
+  noMessages: "Chưa có tin nhắn",
+  retrySend: "Gửi lại",
+  newMessages: "{{count}} tin mới",
 };

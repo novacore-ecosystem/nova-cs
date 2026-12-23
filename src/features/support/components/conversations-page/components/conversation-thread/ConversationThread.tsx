@@ -9,6 +9,7 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { ChatComposer } from "./components/chat-composer";
+import { MessageTimeline } from "./components/message-timeline";
 import { TransferDialog } from "./components/transfer-dialog";
 import type { Conversation, ConversationStatus } from "@/services/cs/cs.types";
 import { GuardedButton } from "@/shared/ui";
@@ -116,9 +117,7 @@ export function ConversationThread(props: ConversationThreadProps) {
     sending,
     transferOpen,
     setTransferOpen,
-    endRef,
-    baseline,
-    unassigned,
+        unassigned,
     canCompose,
     canManage,
     manageReason,
@@ -194,25 +193,19 @@ export function ConversationThread(props: ConversationThreadProps) {
         </div>
       ) : null}
 
-      <ol className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4 text-sm">
-        {c.messages.map((m, index) => (
-          <li
-            id={`msg-${m.id}`}
-            key={m.id}
-            className={`${index >= baseline.current.count ? "msg-enter " : ""}${
-              m.from === "system"
-                ? "text-center text-xs text-muted-foreground"
-                : m.from === "agent"
-                  ? `ml-auto w-fit max-w-[75%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-primary-foreground ${highlightId === m.id ? "ring-2 ring-warning" : ""}`
-                  : `w-fit max-w-[75%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-muted px-3 py-2 ${highlightId === m.id ? "ring-2 ring-warning" : ""}`
-            }`}
-          >
-            {m.text}
-          </li>
-        ))}
-        {visitorTyping ? <TypingBubble name={c.visitor} /> : null}
-        <li ref={endRef} aria-hidden />
-      </ol>
+      <MessageTimeline
+        conversationId={c.id}
+        agent={me}
+        highlightId={highlightId}
+        demoMessages={c.messages}
+        footer={
+          visitorTyping ? (
+            <ol>
+              <TypingBubble name={c.visitor} />
+            </ol>
+          ) : null
+        }
+      />
 
       <ChatComposer
         value={text}
