@@ -38,6 +38,7 @@ export function ConversationsPage() {
     selected,
     run,
     open,
+    sendMessage,
   } = useConversationsPage();
 
   return (
@@ -105,12 +106,11 @@ export function ConversationsPage() {
                       await actions.accept.mutateAsync(selected.id);
                       setTab("Mine");
                     }
-                    await actions.reply.mutateAsync({ id: selected.id, text });
+                    await sendMessage(selected.id, text);
                   } catch (e) {
                     toast.error(t("chat.error"), errorMessage(e));
                     throw e;
                   }
-                  void actions.simulateVisitor.mutateAsync(selected.id);
                 }}
               />
             ) : (

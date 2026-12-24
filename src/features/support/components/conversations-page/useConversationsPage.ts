@@ -10,7 +10,7 @@ import {
 } from "@/features/support/api/support.queries";
 import type { ConversationTab } from "@/services/cs/cs.types";
 import { useCan, useSessionUser } from "@/shared/auth";
-import { useChatRealtime } from "@/shared/chat";
+import { useChatRealtime, useChatSend } from "@/shared/chat";
 import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
@@ -21,6 +21,8 @@ export function useConversationsPage() {
   const user = useSessionUser();
   const toast = useToast();
   useChatRealtime();
+  const sendThroughStore = useChatSend(user.name);
+  const isReal = process.env.NEXT_PUBLIC_CHAT_API === "real";
   const canReply = useCan()(Permissions.Conversation.Reply);
   const actions = useConversationActions(user.name);
   const counts = useConversationCountsQuery(user.name).data;
@@ -66,9 +68,21 @@ export function useConversationsPage() {
     void actions.markRead.mutateAsync(id);
   };
 
+  const sendMessage = async (id: string, text: string) => {
+    if (isReal) {
+      await sendThroughStore(id, text);
+
+      return;
+    }
+
+    await actions.reply.mutateAsync({ id, text });
+    void actions.simulateVisitor.mutateAsync(id);
+  };
+
   return {
     user,
     toast,
+    sendMessage,
     canReply,
     actions,
     counts,
