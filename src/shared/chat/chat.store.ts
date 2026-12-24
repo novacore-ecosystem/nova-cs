@@ -5,13 +5,9 @@ import {
 } from "@novacore-ecosystem/frontend-foundation/chat";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 
-let _store: UseBoundStore<StoreApi<ChatStoreState>> | null = null;
-let _self: string | null = null;
+import { getChatSelf, setChatIdentity } from "./chat.self";
 
-/** Participant id of the signed-in staff member, set once the session is known */
-export function setChatSelf(participantId: string | null) {
-  _self = participantId;
-}
+let _store: UseBoundStore<StoreApi<ChatStoreState>> | null = null;
 
 /**
  * The one chat store of the app. The gateway is chosen on first use; a different gateway
@@ -23,7 +19,7 @@ export function getChatStore(
   _store ??= create<ChatStoreState>(
     chatStoreInitializer({
       gateway: gateway(),
-      selfParticipantId: () => _self,
+      selfParticipantId: getChatSelf,
     }));
 
   return _store;
@@ -31,4 +27,9 @@ export function getChatStore(
 
 export function resetChatStore() {
   _store = null;
+}
+
+/** Demo data has no session, the agent name doubles as participant id */
+export function setChatSelf(participantId: string | null) {
+  setChatIdentity(participantId, participantId ?? "Staff");
 }

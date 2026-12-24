@@ -7,30 +7,7 @@ import type {
 import type { ConversationService } from "@/services/cs/cs.service";
 import type { ChatMessage as MockMessage } from "@/services/cs/cs.types";
 
-interface Envelope<T> {
-  success: boolean;
-  message?: string;
-  data?: T;
-}
-
-const BASE = "/api/chat";
-
-async function call<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: { "content-type": "application/json", ...init?.headers },
-  });
-  const result = (await response
-    .json()
-    .catch(() => null)) as Envelope<T> | null;
-  if (!response.ok || !result?.success)
-    throw new Error(result?.message ?? "Request failed");
-
-  return result.data as T;
-}
+import { chatCall as call } from "./chat.http";
 
 /** Gateway over the chat service through the app proxy */
 export function createRestChatGateway(): ChatGateway {
