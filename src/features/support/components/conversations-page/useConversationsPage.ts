@@ -10,6 +10,7 @@ import {
 } from "@/features/support/api/support.queries";
 import type { ConversationTab } from "@/services/cs/cs.types";
 import { useCan, useSessionUser } from "@/shared/auth";
+import { useChatRealtime } from "@/shared/chat";
 import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
@@ -19,6 +20,7 @@ export function useConversationsPage() {
   const t = useT();
   const user = useSessionUser();
   const toast = useToast();
+  useChatRealtime();
   const canReply = useCan()(Permissions.Conversation.Reply);
   const actions = useConversationActions(user.name);
   const counts = useConversationCountsQuery(user.name).data;

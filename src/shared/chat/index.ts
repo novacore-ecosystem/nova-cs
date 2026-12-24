@@ -5,3 +5,5 @@ export {
 } from "./chat.gateway";
 export { getChatStore, resetChatStore, setChatSelf } from "./chat.store";
 export { defaultChatGateway } from "./chat.defaults";
+export { getChatSelf, setChatIdentity } from "./chat.self";
+export { useChatRealtime } from "./useChatRealtime";

@@ -16,6 +16,7 @@ import {
 import type { ChatMessage as DemoMessage } from "@/services/cs/cs.types";
 import {
   defaultChatGateway,
+  getChatSelf,
   getChatStore,
   setChatSelf,
   toChatMessage,
@@ -64,12 +65,12 @@ export function useMessageTimeline(
 
   // Demo data has no realtime events, so its messages are pushed in as they change
   useEffect(() => {
-    if (!demoMessages) return;
+    if (!demoMessages || isReal) return;
 
     store.getState().receiveMany(
       conversationId,
       demoMessages.map((x, i) => toChatMessage(conversationId, x, i)));
-  }, [conversationId, demoMessages, store]);
+  }, [conversationId, demoMessages, isReal, store]);
 
   // Open the conversation
   useEffect(() => {
@@ -164,7 +165,7 @@ export function useMessageTimeline(
     error,
     unseen,
     baselineSequence: baseline ?? Number.MAX_SAFE_INTEGER,
-    selfId: isReal ? null : agent,
+    selfId: isReal ? getChatSelf() : agent,
     scroller,
     onScroll,
     loadOlder,
