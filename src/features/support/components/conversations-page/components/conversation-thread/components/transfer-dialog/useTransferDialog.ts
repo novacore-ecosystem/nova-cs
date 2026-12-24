@@ -40,7 +40,8 @@ export function useTransferDialog({
   const submit = async () => {
     setBusy(true);
     try {
-      await onTransfer(to, message);
+      const toName = options.find(o => o.value === to)?.label ?? to;
+      await onTransfer(to, message, toName);
       onClose();
     } finally {
       setBusy(false);

@@ -22,7 +22,11 @@ export interface TransferDialogProps {
   /** Teammates that can take over, without the current owner */
   candidates: string[];
   onClose: () => void;
-  onTransfer: (to: string, message: string) => Promise<unknown>;
+  onTransfer: (
+    to: string,
+    message: string,
+    toName: string,
+  ) => Promise<unknown>;
 }
 
 export function TransferDialog(props: TransferDialogProps) {

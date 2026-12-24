@@ -86,7 +86,7 @@ export function ConversationsPage() {
                     t("chat.closed"),
                   )
                 }
-                onTransfer={(to, message) =>
+                onTransfer={(to, message, toName) =>
                   run(
                     () =>
                       actions.transfer.mutateAsync({
@@ -94,7 +94,7 @@ export function ConversationsPage() {
                         to,
                         message,
                       }),
-                    t("chat.transferred", { name: to }),
+                    t("chat.transferred", { name: toName }),
                   )
                 }
                 onToggleFlag={() =>

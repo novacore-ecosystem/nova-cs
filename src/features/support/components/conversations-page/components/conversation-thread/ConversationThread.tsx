@@ -25,7 +25,11 @@ export interface ConversationThreadProps {
   /** The visitor is composing an answer */
   visitorTyping: boolean;
   onClose: () => Promise<unknown>;
-  onTransfer: (to: string, message: string) => Promise<unknown>;
+  onTransfer: (
+    to: string,
+    message: string,
+    toName: string,
+  ) => Promise<unknown>;
   onToggleFlag: () => Promise<unknown>;
   /** The first message of an unassigned conversation also takes it over */
   onSend: (text: string) => Promise<unknown>;
