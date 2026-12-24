@@ -28,6 +28,8 @@ export interface MessageBubbleProps {
   selfId: string | null;
   onReact: (messageId: string, type: ChatReactionType | null) => unknown;
   onRecall: (messageId: string) => unknown;
+  isPinned: boolean;
+  onTogglePin?: (messageId: string, pinned: boolean) => unknown;
 }
 
 function MessageBubbleView({
@@ -37,6 +39,8 @@ function MessageBubbleView({
   selfId,
   onReact,
   onRecall,
+  isPinned,
+  onTogglePin,
 }: MessageBubbleProps) {
   const t = useT();
   const isSystem = m.senderType === "System";
@@ -71,6 +75,7 @@ function MessageBubbleView({
       <div
         className={`${ring}${tone} w-fit whitespace-pre-wrap break-words rounded-2xl px-3 py-2 ${isRecalled ? "italic opacity-60" : ""}`}
       >
+        {isPinned ? <span aria-label={t("chat.pinned")}>📌 </span> : null}
         {isRecalled ? t("chat.recalled") : m.content}
       </div>
 
@@ -102,6 +107,15 @@ function MessageBubbleView({
               {r.icon}
             </button>
           ))}
+          {onTogglePin ? (
+            <button
+              type="button"
+              onClick={() => void onTogglePin(m.id, isPinned)}
+              className="rounded-full px-2 text-xs text-muted-foreground hover:text-foreground"
+            >
+              {isPinned ? t("chat.unpin") : t("chat.pin")}
+            </button>
+          ) : null}
           {isMine ? (
             <button
               type="button"

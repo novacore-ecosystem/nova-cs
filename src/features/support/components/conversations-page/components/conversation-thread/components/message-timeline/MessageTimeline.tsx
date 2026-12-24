@@ -44,6 +44,8 @@ export function MessageTimeline({
     heightOf,
     scrollToEnd,
     onReact,
+    pinnedIds,
+    onTogglePin,
     onRecall,
     onResend,
   } = useMessageTimeline(conversationId, agent, demoMessages);
@@ -101,6 +103,8 @@ export function MessageTimeline({
             onMeasure={measure}
             onReact={onReact}
             onRecall={onRecall}
+            pinnedIds={pinnedIds}
+            onTogglePin={onTogglePin}
           />
         ))}
 

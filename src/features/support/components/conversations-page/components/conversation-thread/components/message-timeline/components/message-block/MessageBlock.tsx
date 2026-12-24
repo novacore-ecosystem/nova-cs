@@ -18,6 +18,8 @@ export interface MessageBlockProps {
   onMeasure: (blockId: string, height: number) => void;
   onReact: (messageId: string, type: ChatReactionType | null) => unknown;
   onRecall: (messageId: string) => unknown;
+  pinnedIds: Set<string>;
+  onTogglePin?: (messageId: string, pinned: boolean) => unknown;
 }
 
 /**
@@ -34,6 +36,8 @@ function MessageBlockView({
   onMeasure,
   onReact,
   onRecall,
+  pinnedIds,
+  onTogglePin,
 }: MessageBlockProps) {
   const ref = useRef<HTMLOListElement>(null);
 
@@ -68,6 +72,8 @@ function MessageBlockView({
           selfId={selfId}
           onReact={onReact}
           onRecall={onRecall}
+          isPinned={pinnedIds.has(m.id)}
+          onTogglePin={onTogglePin}
         />
       ))}
     </ol>

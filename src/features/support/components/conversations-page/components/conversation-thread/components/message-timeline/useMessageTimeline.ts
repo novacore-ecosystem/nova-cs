@@ -4,6 +4,7 @@ import {
   flattenMessages,
   type ChatReactionType,
 } from "@novacore-ecosystem/frontend-foundation/chat";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   useCallback,
   useEffect,
@@ -18,6 +19,7 @@ import {
   defaultChatGateway,
   getChatSelf,
   getChatStore,
+  chatCall,
   setChatSelf,
   toChatMessage,
 } from "@/shared/chat";
@@ -44,6 +46,18 @@ export function useMessageTimeline(
   const [baseline, setBaseline] = useState<number | null>(null);
   const isReal = process.env.NEXT_PUBLIC_CHAT_API === "real";
   if (!isReal) setChatSelf(agent);
+
+  const queryClient = useQueryClient();
+  const pinsKey = ["chat-pins", conversationId];
+  const pins = useQuery({
+    queryKey: pinsKey,
+    queryFn: () =>
+      chatCall<{ pinnedMessageIds: string[] }>(`/conversations/${conversationId}`),
+    enabled: isReal,
+  });
+  const pinnedIds = useMemo(
+    () => new Set(pins.data?.pinnedMessageIds ?? []),
+    [pins.data]);
 
   const blocks = timeline?.blocks ?? [];
   const latest = timeline?.latestSequence ?? 0;
@@ -147,6 +161,17 @@ export function useMessageTimeline(
     (messageId: string) => store.getState().recall(conversationId, messageId),
     [conversationId, store]);
 
+  const onTogglePin = useCallback(
+    async (messageId: string, pinned: boolean) => {
+      await chatCall(`/conversations/${conversationId}/pins/${messageId}`, {
+        method: pinned ? "DELETE" : "PUT",
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["chat-pins", conversationId],
+      });
+    },
+    [conversationId, queryClient]);
+
   const onResend = useCallback(
     (clientMessageId: string) =>
       store.getState().resend(conversationId, clientMessageId),
@@ -173,6 +198,8 @@ export function useMessageTimeline(
     heightOf,
     scrollToEnd: () => scrollToEnd(true),
     onReact,
+    pinnedIds,
+    onTogglePin: isReal ? onTogglePin : undefined,
     onRecall,
     onResend,
     onSend,
