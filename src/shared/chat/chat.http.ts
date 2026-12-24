@@ -10,8 +10,9 @@ const BASE = "/api/chat";
 export async function chatCall<T>(
   path: string,
   init?: RequestInit,
+  base = BASE,
 ): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, {
+  const response = await fetch(`${base}${path}`, {
     ...init,
     headers: { "content-type": "application/json", ...init?.headers },
   });

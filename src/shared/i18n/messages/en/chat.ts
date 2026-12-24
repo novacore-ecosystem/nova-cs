@@ -57,6 +57,7 @@ export const chat = {
   transferDescription: "Hand this conversation to a teammate. They become the one who replies.",
   transferAgent: "Teammate",
   transferPick: "Choose a teammate",
+  transferSearch: "Search by name (2 letters or more)",
   transferMessage: "Message for the new owner",
   transferMessageHint: "Optional. Saved as an internal note they see first.",
   transferConfirm: "Transfer",

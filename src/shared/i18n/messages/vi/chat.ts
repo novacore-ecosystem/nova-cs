@@ -60,6 +60,7 @@ export const chat: Messages<typeof en> = {
   transferDescription: "Giao cuộc trò chuyện cho đồng nghiệp. Người đó sẽ là người trả lời.",
   transferAgent: "Đồng nghiệp",
   transferPick: "Chọn đồng nghiệp",
+  transferSearch: "Tìm theo tên (từ 2 chữ cái)",
   transferMessage: "Lời nhắn cho người tiếp quản",
   transferMessageHint: "Không bắt buộc. Lưu thành ghi chú nội bộ để họ đọc trước.",
   transferConfirm: "Chuyển tiếp",

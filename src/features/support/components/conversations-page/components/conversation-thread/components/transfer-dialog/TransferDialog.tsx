@@ -8,6 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Input,
   Select,
   Textarea,
 } from "@novacore-ecosystem/frontend-next-shadcn";
@@ -26,9 +27,19 @@ export interface TransferDialogProps {
 
 export function TransferDialog(props: TransferDialogProps) {
   const t = useT();
-  const { open, visitor, candidates, onClose } = props;
-  const { to, setTo, message, setMessage, busy, submit } =
-    useTransferDialog(props);
+  const { open, visitor, onClose } = props;
+  const {
+    isReal,
+    keyword,
+    setKeyword,
+    options,
+    to,
+    setTo,
+    message,
+    setMessage,
+    busy,
+    submit,
+  } = useTransferDialog(props);
 
   return (
     <Dialog open={open} onOpenChange={next => !next && onClose()}>
@@ -44,7 +55,14 @@ export function TransferDialog(props: TransferDialogProps) {
             <label className="text-sm font-medium" htmlFor="transfer-agent">
               {t("chat.transferAgent")}
             </label>
-            {candidates.length === 0 ? (
+            {isReal ? (
+              <Input
+                value={keyword}
+                placeholder={t("chat.transferSearch")}
+                onChange={event => setKeyword(event.target.value)}
+              />
+            ) : null}
+            {!isReal && options.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {t("chat.noTeammates")}
               </p>
@@ -54,7 +72,7 @@ export function TransferDialog(props: TransferDialogProps) {
                 placeholder={t("chat.transferPick")}
                 value={to}
                 onValueChange={setTo}
-                options={candidates.map(name => ({ value: name, label: name }))}
+                options={options}
               />
             )}
           </div>
