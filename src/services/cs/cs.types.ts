@@ -272,3 +272,42 @@ export interface OverviewStats {
   attention: AttentionItem[];
   team: TeamLoad[];
 }
+
+// Channel accounts
+
+export type ChannelKind = "Zalo";
+
+/** A connected social account; secrets are write-only and never returned */
+export interface ChannelAccount {
+  id: string;
+  channel: ChannelKind;
+  externalId: string;
+  name: string;
+  appId: string;
+  queueId: string | null;
+  isActive: boolean;
+  hasRefreshToken: boolean;
+  accessTokenExpiresAt: string | null;
+  tokensUpdatedAt: string | null;
+  needsReauthorization: boolean;
+}
+
+export interface ChannelAccountCreate {
+  channel: ChannelKind;
+  externalId: string;
+  name: string;
+  appId: string;
+  secretKey: string;
+  accessToken: string;
+  refreshToken: string;
+}
+
+/** A blank secret keeps the stored one */
+export interface ChannelAccountUpdate {
+  name: string;
+  appId: string;
+  secretKey: string;
+  accessToken: string;
+  refreshToken: string;
+  isActive: boolean;
+}

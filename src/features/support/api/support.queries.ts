@@ -9,6 +9,9 @@ import {
 
 import type {
   AnalyticsQuery,
+  ChannelAccount,
+  ChannelAccountCreate,
+  ChannelAccountUpdate,
   ConversationTab,
   MailFolder,
   MailQuery,
@@ -256,5 +259,34 @@ export function useAnalyticsQuery(query: AnalyticsQuery) {
     queryKey: [...keys.analytics, query],
     queryFn: () => services().admin.getAnalytics(query),
     placeholderData: keepPreviousData,
+  });
+}
+
+// Channel accounts
+
+export function useChannelAccountsQuery() {
+  return useQuery({
+    queryKey: keys.channels,
+    queryFn: () => services().channels.list(),
+  });
+}
+
+export function useCreateChannelAccountMutation() {
+  const invalidate = useInvalidate(keys.channels);
+  return useMutation({
+    mutationFn: (input: ChannelAccountCreate) =>
+      services().channels.create(input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateChannelAccountMutation() {
+  const invalidate = useInvalidate(keys.channels);
+  return useMutation({
+    mutationFn: (args: {
+      account: ChannelAccount;
+      input: ChannelAccountUpdate;
+    }) => services().channels.update(args.account, args.input),
+    onSuccess: invalidate,
   });
 }

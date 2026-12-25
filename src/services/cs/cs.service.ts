@@ -1,6 +1,9 @@
 import type {
   AnalyticsQuery,
   AnalyticsReport,
+  ChannelAccount,
+  ChannelAccountCreate,
+  ChannelAccountUpdate,
   ContactRequest,
   Conversation,
   ConversationCounts,
@@ -68,4 +71,10 @@ export interface SupportAdminService {
   getSettings(): Promise<SupportSettings>;
   saveSettings(settings: SupportSettings): Promise<SupportSettings>;
   getAnalytics(query: AnalyticsQuery): Promise<AnalyticsReport>;
+}
+
+export interface ChannelAccountService {
+  list(): Promise<ChannelAccount[]>;
+  create(input: ChannelAccountCreate): Promise<void>;
+  update(account: ChannelAccount, input: ChannelAccountUpdate): Promise<void>;
 }

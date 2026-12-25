@@ -1,10 +1,13 @@
 import { getChatSelf, getChatSelfName } from "@/shared/chat/chat.self";
 import type {
+  ChannelAccountService,
   ConversationService,
   MailService,
   RequestService,
   SupportAdminService,
 } from "./cs/cs.service";
+import { createRealChannelService } from "./cs/real/real-channel.service";
+import { mockChannelService } from "./cs/mock/mock-channel.service";
 import { createRealConversationService } from "./cs/real/real-conversation.service";
 import {
   mockConversationService,
@@ -18,6 +21,7 @@ export interface Services {
   requests: RequestService;
   mail: MailService;
   admin: SupportAdminService;
+  channels: ChannelAccountService;
 }
 
 /**
@@ -36,6 +40,7 @@ const services: Services = {
   requests: mockRequestService,
   mail: mockMailService,
   admin: mockSupportAdminService,
+  channels: isReal ? createRealChannelService() : mockChannelService,
 };
 
 export function getServices(): Services {

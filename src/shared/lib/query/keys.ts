@@ -5,5 +5,6 @@ export const keys = {
   requests: ["requests"] as const,
   mailbox: ["mailbox"] as const,
   settings: ["settings"] as const,
+  channels: ["channels"] as const,
   analytics: ["analytics"] as const,
 };
