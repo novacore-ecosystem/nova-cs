@@ -69,7 +69,7 @@ export function toChatMessage(
     content: message.text,
     status: "Active",
     createdAt: message.at,
-    attachments: [],
+    attachments: message.attachments ?? [],
     reactions: [],
   };
 }

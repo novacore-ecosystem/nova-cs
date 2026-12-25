@@ -9,6 +9,8 @@ import { memo } from "react";
 import { parseNotice } from "@/shared/chat/chat.notice";
 import { useT } from "@/shared/i18n";
 
+import { MessageAttachments } from "./components";
+
 const REACTIONS: { type: ChatReactionType; icon: string }[] = [
   { type: "Like", icon: "👍" },
   { type: "Love", icon: "❤️" },
@@ -86,6 +88,7 @@ function MessageBubbleView({
       >
         {isPinned ? <span aria-label={t("chat.pinned")}>📌 </span> : null}
         {isRecalled ? t("chat.recalled") : m.content}
+        {isRecalled ? null : <MessageAttachments attachments={m.attachments} />}
       </div>
 
       {Object.keys(counts).length > 0 ? (

@@ -1,3 +1,5 @@
+import type { ChatAttachment } from "@novacore-ecosystem/frontend-foundation/chat";
+
 export interface Page<T> {
   items: T[];
   total: number;
@@ -20,6 +22,7 @@ export interface ChatMessage {
   author: string;
   text: string;
   at: string;
+  attachments?: ChatAttachment[];
 }
 
 export interface ConversationNote {

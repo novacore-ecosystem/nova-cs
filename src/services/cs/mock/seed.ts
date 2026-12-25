@@ -1,3 +1,4 @@
+import type { ChatAttachment } from "@novacore-ecosystem/frontend-foundation/chat";
 import { seededRandom } from "@/services/mock/helpers";
 import type {
   ChatMessage,
@@ -200,6 +201,38 @@ const CONVERSATION_SEEDS: ConversationSeed[] = [
   },
 ];
 
+const PHOTO_SVG =
+  "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='150'>" +
+  "<rect width='240' height='150' fill='#cbd5e1'/>" +
+  "<text x='120' y='80' text-anchor='middle' font-family='sans-serif' " +
+  "font-size='16' fill='#475569'>customer photo</text></svg>";
+
+/** Customer files and images so the thread bubbles can be reviewed */
+const SAMPLE_ATTACHMENTS: Record<string, ChatAttachment[]> = {
+  "conv-003": [
+    {
+      id: "att-pdf",
+      type: "File",
+      fileName: "order-2291.pdf",
+      contentType: "application/pdf",
+      size: 188_416,
+      url: "#",
+    },
+  ],
+  "conv-005": [
+    {
+      id: "att-img",
+      type: "Image",
+      fileName: "broken-photo.svg",
+      contentType: "image/svg+xml",
+      size: 524_288,
+      url: `data:image/svg+xml;utf8,${encodeURIComponent(PHOTO_SVG)}`,
+      width: 240,
+      height: 150,
+    },
+  ],
+};
+
 export function seedConversations(): Conversation[] {
   return CONVERSATION_SEEDS.map(s => {
     const messages = s.lines.map(([from, text], i) =>
@@ -210,6 +243,9 @@ export function seedConversations(): Conversation[] {
         text,
         minutesAgo(s.age + (s.lines.length - 1 - i) * 4)),
     );
+    const sample = SAMPLE_ATTACHMENTS[s.id];
+    const firstVisitor = messages.find(x => x.from === "visitor");
+    if (sample && firstVisitor) firstVisitor.attachments = sample;
     const hasFiles = s.id === "conv-003" || s.id === "conv-005";
     return {
       id: s.id,
