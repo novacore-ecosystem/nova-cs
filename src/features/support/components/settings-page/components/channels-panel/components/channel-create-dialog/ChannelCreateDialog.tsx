@@ -9,9 +9,12 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  Select,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
+import type { ChannelKind } from "@/services/cs/cs.types";
 import { useT } from "@/shared/i18n";
+import { CHANNEL_KINDS, hasRefreshToken, kindKey } from "../../channel.utils";
 import { QueueSelect } from "../queue-select";
 import { useChannelCreateDialog } from "./useChannelCreateDialog";
 
@@ -32,15 +35,28 @@ export function ChannelCreateDialog({
     <Dialog open={open} onOpenChange={next => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("channels.createTitle")}</DialogTitle>
+          <DialogTitle>{t(kindKey(form.channel, "createTitle"))}</DialogTitle>
           <DialogDescription>
-            {t("channels.createDescription")}
+            {t(kindKey(form.channel, "createDescription"))}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 text-sm">
+          <div className="space-y-1">
+            <span className="font-medium">{t("channels.fields.channel")}</span>
+            <Select
+              value={form.channel}
+              onValueChange={channel =>
+                onChange({ channel: channel as ChannelKind })
+              }
+              options={CHANNEL_KINDS.map(kind => ({
+                value: kind,
+                label: t(`channels.kinds.${kind}`),
+              }))}
+            />
+          </div>
           <label className="block space-y-1">
             <span className="font-medium">
-              {t("channels.fields.externalId")}
+              {t(kindKey(form.channel, "fields.externalId"))}
             </span>
             <Input
               value={form.externalId}
@@ -55,7 +71,9 @@ export function ChannelCreateDialog({
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-medium">{t("channels.fields.appId")}</span>
+            <span className="font-medium">
+              {t(kindKey(form.channel, "fields.appId"))}
+            </span>
             <Input
               value={form.appId}
               onChange={e => onChange({ appId: e.target.value })}
@@ -63,7 +81,7 @@ export function ChannelCreateDialog({
           </label>
           <label className="block space-y-1">
             <span className="font-medium">
-              {t("channels.fields.secretKey")}
+              {t(kindKey(form.channel, "fields.secretKey"))}
             </span>
             <Input
               type="password"
@@ -74,7 +92,7 @@ export function ChannelCreateDialog({
           </label>
           <label className="block space-y-1">
             <span className="font-medium">
-              {t("channels.fields.accessToken")}
+              {t(kindKey(form.channel, "fields.accessToken"))}
             </span>
             <Input
               type="password"
@@ -83,17 +101,19 @@ export function ChannelCreateDialog({
               onChange={e => onChange({ accessToken: e.target.value })}
             />
           </label>
-          <label className="block space-y-1">
-            <span className="font-medium">
-              {t("channels.fields.refreshToken")}
-            </span>
-            <Input
-              type="password"
-              autoComplete="off"
-              value={form.refreshToken}
-              onChange={e => onChange({ refreshToken: e.target.value })}
-            />
-          </label>
+          {hasRefreshToken(form.channel) ? (
+            <label className="block space-y-1">
+              <span className="font-medium">
+                {t("channels.fields.refreshToken")}
+              </span>
+              <Input
+                type="password"
+                autoComplete="off"
+                value={form.refreshToken}
+                onChange={e => onChange({ refreshToken: e.target.value })}
+              />
+            </label>
+          ) : null}
           <QueueSelect
             value={form.queueId}
             onChange={queueId => onChange({ queueId })}

@@ -23,6 +23,19 @@ let accounts: ChannelAccount[] = [
     tokensUpdatedAt: nowIso(),
     needsReauthorization: false,
   },
+  {
+    id: "channel-2",
+    channel: "Facebook",
+    externalId: "108765432109876",
+    name: "Acme Fan Page",
+    appId: "9876543210",
+    queueId: "queue-2",
+    isActive: true,
+    hasRefreshToken: false,
+    accessTokenExpiresAt: new Date(Date.now() + 60 * DAY_MS).toISOString(),
+    tokensUpdatedAt: nowIso(),
+    needsReauthorization: false,
+  },
 ];
 
 function accountOf(id: string): ChannelAccount {

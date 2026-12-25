@@ -26,6 +26,7 @@ export const channels = {
   webhookUrl: "Địa chỉ webhook",
   webhookEvents: "Sự kiện cần đăng ký",
   fields: {
+    channel: "Kênh",
     externalId: "Id Official Account",
     name: "Tên hiển thị",
     appId: "App id",
@@ -39,6 +40,29 @@ export const channels = {
     connection: "Kết nối",
     tokens: "Token",
     webhook: "Webhook",
+  },
+  kinds: {
+    Zalo: "Zalo Official Account",
+    Facebook: "Trang Facebook",
+  },
+  facebook: {
+    createTitle: "Kết nối một Trang Facebook",
+    createDescription: "Dùng ứng dụng Meta đã tạo cho công ty của bạn.",
+    fields: {
+      externalId: "Mã Trang (Page id)",
+      appId: "Mã ứng dụng Meta",
+      secretKey: "App secret",
+      accessToken: "Page access token",
+    },
+    howTo: {
+      connectionBody:
+        "Trong Meta for Developers mở ứng dụng của bạn: mã ứng dụng và app secret nằm ở Settings > Basic. Mã Trang nằm ở phần Giới thiệu của Trang Facebook.",
+      tokensBody:
+        "Tạo Page access token dài hạn cho Trang trong Graph API explorer rồi dán vào đây. Không cần refresh token; hãy tạo token mới nếu Meta vô hiệu hóa token cũ.",
+      webhookTitle: "Kết nối Facebook với NovaCore",
+      webhookBody:
+        "Trong ứng dụng Meta mở Messenger > Webhooks, dán URL ở trên, đăng ký Trang với các sự kiện được liệt kê, rồi nhắn thử tới Trang: tin nhắn sẽ hiện trong Hội thoại.",
+    },
   },
   authorize: {
     button: "Kết nối với Zalo",

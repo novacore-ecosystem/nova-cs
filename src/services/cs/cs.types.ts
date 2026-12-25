@@ -278,7 +278,7 @@ export interface OverviewStats {
 
 // Channel accounts
 
-export type ChannelKind = "Zalo";
+export type ChannelKind = "Zalo" | "Facebook";
 
 /** A connected social account; secrets are write-only and never returned */
 export interface ChannelAccount {

@@ -15,7 +15,7 @@ import { Copy } from "lucide-react";
 
 import type { ChannelAccount } from "@/services/cs/cs.types";
 import { useT } from "@/shared/i18n";
-import { WEBHOOK_EVENTS } from "../../channel.utils";
+import { hasRefreshToken, kindKey, WEBHOOK_EVENTS } from "../../channel.utils";
 import { QueueSelect } from "../queue-select";
 import { ChannelAuthorizeDialog } from "./components";
 import { useChannelDetail } from "./useChannelDetail";
@@ -57,7 +57,9 @@ export function ChannelDetail({ account }: ChannelDetailProps) {
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-medium">{t("channels.fields.appId")}</span>
+              <span className="font-medium">
+                {t(kindKey(account.channel, "fields.appId"))}
+              </span>
               <Input
                 value={detail.appId}
                 onChange={e => detail.onAppIdChange(e.target.value)}
@@ -65,7 +67,7 @@ export function ChannelDetail({ account }: ChannelDetailProps) {
             </label>
             <label className="block space-y-1">
               <span className="font-medium">
-                {t("channels.fields.secretKey")}
+                {t(kindKey(account.channel, "fields.secretKey"))}
               </span>
               <Input
                 type="password"
@@ -92,23 +94,25 @@ export function ChannelDetail({ account }: ChannelDetailProps) {
             {saveButton}
           </ContentPanel>
           <HowTo title={t("channels.howTo.connectionTitle")} className="mt-4">
-            {t("channels.howTo.connectionBody")}
+            {t(kindKey(account.channel, "howTo.connectionBody"))}
           </HowTo>
         </TabsContent>
 
         <TabsContent value="tokens">
           <ContentPanel className="max-w-xl space-y-3 text-sm">
-            <div className="flex flex-wrap items-center gap-3 rounded-md border border-border p-3">
-              <Button type="button" onClick={detail.onAuthorizeOpen}>
-                {t("channels.authorize.button")}
-              </Button>
-              <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-                {t("channels.authorize.hint")}
-              </p>
-            </div>
+            {account.channel === "Zalo" ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-md border border-border p-3">
+                <Button type="button" onClick={detail.onAuthorizeOpen}>
+                  {t("channels.authorize.button")}
+                </Button>
+                <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+                  {t("channels.authorize.hint")}
+                </p>
+              </div>
+            ) : null}
             <label className="block space-y-1">
               <span className="font-medium">
-                {t("channels.fields.accessToken")}
+                {t(kindKey(account.channel, "fields.accessToken"))}
               </span>
               <Input
                 type="password"
@@ -118,25 +122,27 @@ export function ChannelDetail({ account }: ChannelDetailProps) {
                 onChange={e => detail.onAccessTokenChange(e.target.value)}
               />
             </label>
-            <label className="block space-y-1">
-              <span className="font-medium">
-                {t("channels.fields.refreshToken")}
-              </span>
-              <Input
-                type="password"
-                autoComplete="off"
-                placeholder={t("channels.keepSecret")}
-                value={detail.refreshToken}
-                onChange={e => detail.onRefreshTokenChange(e.target.value)}
-              />
-            </label>
+            {hasRefreshToken(account.channel) ? (
+              <label className="block space-y-1">
+                <span className="font-medium">
+                  {t("channels.fields.refreshToken")}
+                </span>
+                <Input
+                  type="password"
+                  autoComplete="off"
+                  placeholder={t("channels.keepSecret")}
+                  value={detail.refreshToken}
+                  onChange={e => detail.onRefreshTokenChange(e.target.value)}
+                />
+              </label>
+            ) : null}
             {detail.error ? (
               <p className="text-destructive">{detail.error}</p>
             ) : null}
             {saveButton}
           </ContentPanel>
           <HowTo title={t("channels.howTo.tokensTitle")} className="mt-4">
-            {t("channels.howTo.tokensBody")}
+            {t(kindKey(account.channel, "howTo.tokensBody"))}
           </HowTo>
           <ChannelAuthorizeDialog
             account={account}
@@ -163,15 +169,18 @@ export function ChannelDetail({ account }: ChannelDetailProps) {
             </div>
             <p className="font-medium">{t("channels.webhookEvents")}</p>
             <ul className="list-inside list-disc text-xs text-muted-foreground">
-              {WEBHOOK_EVENTS.map(event => (
+              {WEBHOOK_EVENTS[account.channel].map(event => (
                 <li key={event}>
                   <code>{event}</code>
                 </li>
               ))}
             </ul>
           </ContentPanel>
-          <HowTo title={t("channels.howTo.webhookTitle")} className="mt-4">
-            {t("channels.howTo.webhookBody")}
+          <HowTo
+            title={t(kindKey(account.channel, "howTo.webhookTitle"))}
+            className="mt-4"
+          >
+            {t(kindKey(account.channel, "howTo.webhookBody"))}
           </HowTo>
         </TabsContent>
       </Tabs>

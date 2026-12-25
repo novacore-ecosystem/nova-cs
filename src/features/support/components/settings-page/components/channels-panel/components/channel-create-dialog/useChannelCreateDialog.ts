@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useCreateChannelAccountMutation } from "@/features/support/api/support.queries";
+import type { ChannelKind } from "@/services/cs/cs.types";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 import { useT } from "@/shared/i18n";
@@ -14,6 +15,7 @@ const EMPTY = {
   secretKey: "",
   accessToken: "",
   refreshToken: "",
+  channel: "Zalo" as ChannelKind,
   queueId: null as string | null,
 };
 
@@ -33,7 +35,7 @@ export function useChannelCreateDialog(onClose: () => void) {
   async function onSubmit() {
     setError("");
     try {
-      await create.mutateAsync({ channel: "Zalo", ...form });
+      await create.mutateAsync(form);
       toast.success(t("channels.created"));
       setForm(EMPTY);
       onClose();

@@ -49,7 +49,9 @@ export function useChannelDetail(account: ChannelAccount) {
   }
 
   async function onCopyWebhook() {
-    await navigator.clipboard.writeText(webhookUrl(user.tenant.id));
+    await navigator.clipboard.writeText(
+      webhookUrl(user.tenant.id, account.channel),
+    );
     toast.success(t("channels.copied"));
   }
 
@@ -76,7 +78,7 @@ export function useChannelDetail(account: ChannelAccount) {
     isSaving: update.isPending,
     error,
     onSave,
-    webhook: webhookUrl(user.tenant.id),
+    webhook: webhookUrl(user.tenant.id, account.channel),
     onCopyWebhook,
   };
 }

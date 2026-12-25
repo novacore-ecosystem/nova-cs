@@ -26,6 +26,7 @@ export const channels = {
   webhookUrl: "Webhook URL",
   webhookEvents: "Events to subscribe",
   fields: {
+    channel: "Channel",
     externalId: "Official Account id",
     name: "Display name",
     appId: "App id",
@@ -39,6 +40,29 @@ export const channels = {
     connection: "Connection",
     tokens: "Tokens",
     webhook: "Webhook",
+  },
+  kinds: {
+    Zalo: "Zalo Official Account",
+    Facebook: "Facebook Page",
+  },
+  facebook: {
+    createTitle: "Connect a Facebook Page",
+    createDescription: "Use the Meta app created for your company.",
+    fields: {
+      externalId: "Page id",
+      appId: "Meta app id",
+      secretKey: "App secret",
+      accessToken: "Page access token",
+    },
+    howTo: {
+      connectionBody:
+        "In Meta for Developers open your app: the app id and app secret are under Settings > Basic. The Page id is on the About section of the Facebook Page.",
+      tokensBody:
+        "Generate a long-lived Page access token for the Page in the Graph API explorer and paste it here. It does not need a refresh token; create a new one if Meta invalidates it.",
+      webhookTitle: "Connecting Facebook to NovaCore",
+      webhookBody:
+        "In your Meta app open Messenger > Webhooks, paste the URL above, subscribe the Page to the events listed, then send a message to the Page: it should appear in Conversations.",
+    },
   },
   authorize: {
     button: "Connect with Zalo",
