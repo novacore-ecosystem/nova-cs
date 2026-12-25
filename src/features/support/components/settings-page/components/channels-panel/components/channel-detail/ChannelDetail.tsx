@@ -16,6 +16,7 @@ import { Copy } from "lucide-react";
 import type { ChannelAccount } from "@/services/cs/cs.types";
 import { useT } from "@/shared/i18n";
 import { WEBHOOK_EVENTS } from "../../channel.utils";
+import { QueueSelect } from "../queue-select";
 import { useChannelDetail } from "./useChannelDetail";
 
 export interface ChannelDetailProps {
@@ -73,6 +74,10 @@ export function ChannelDetail({ account }: ChannelDetailProps) {
                 onChange={e => detail.onSecretKeyChange(e.target.value)}
               />
             </label>
+            <QueueSelect
+              value={detail.queueId}
+              onChange={detail.onQueueChange}
+            />
             <label className="flex items-center gap-2">
               <Switch
                 checked={detail.isActive}

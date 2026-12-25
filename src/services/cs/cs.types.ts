@@ -300,6 +300,7 @@ export interface ChannelAccountCreate {
   secretKey: string;
   accessToken: string;
   refreshToken: string;
+  queueId: string | null;
 }
 
 /** A blank secret keeps the stored one */
@@ -309,5 +310,14 @@ export interface ChannelAccountUpdate {
   secretKey: string;
   accessToken: string;
   refreshToken: string;
+  queueId: string | null;
+  isActive: boolean;
+}
+
+/** A support queue that conversations of a channel can be routed to */
+export interface SupportQueue {
+  id: string;
+  name: string;
+  isDefault: boolean;
   isActive: boolean;
 }

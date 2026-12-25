@@ -1,8 +1,13 @@
 import type { ChannelAccountService } from "@/services/cs/cs.service";
-import type { ChannelAccount } from "@/services/cs/cs.types";
+import type { ChannelAccount, SupportQueue } from "@/services/cs/cs.types";
 import { clone, delay, MockError, nowIso } from "@/services/mock/helpers";
 
 const DAY_MS = 86_400_000;
+
+const QUEUES: SupportQueue[] = [
+  { id: "queue-1", name: "General", isDefault: true, isActive: true },
+  { id: "queue-2", name: "Sales", isDefault: false, isActive: true },
+];
 
 let accounts: ChannelAccount[] = [
   {
@@ -33,6 +38,11 @@ export const mockChannelService: ChannelAccountService = {
     return clone(accounts);
   },
 
+  async queues() {
+    await delay();
+    return clone(QUEUES);
+  },
+
   async create(input) {
     await delay(150, 300);
     if (accounts.some(a => a.externalId === input.externalId))
@@ -46,7 +56,7 @@ export const mockChannelService: ChannelAccountService = {
         externalId: input.externalId,
         name: input.name,
         appId: input.appId,
-        queueId: null,
+        queueId: input.queueId,
         isActive: true,
         hasRefreshToken: input.refreshToken.length > 0,
         accessTokenExpiresAt: new Date(Date.now() + DAY_MS).toISOString(),
@@ -69,6 +79,7 @@ export const mockChannelService: ChannelAccountService = {
             ...a,
             name: input.name,
             appId: input.appId,
+            queueId: input.queueId,
             isActive: input.isActive,
             hasRefreshToken: a.hasRefreshToken || input.refreshToken.length > 0,
             needsReauthorization: hasNewTokens ? false : a.needsReauthorization,

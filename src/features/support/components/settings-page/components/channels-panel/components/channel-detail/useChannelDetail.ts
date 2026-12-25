@@ -19,6 +19,7 @@ export function useChannelDetail(account: ChannelAccount) {
   const [name, setName] = useState(account.name);
   const [appId, setAppId] = useState(account.appId);
   const [isActive, setActive] = useState(account.isActive);
+  const [queueId, setQueueId] = useState(account.queueId);
   const [secretKey, setSecretKey] = useState("");
   const [accessToken, setAccessToken] = useState("");
   const [refreshToken, setRefreshToken] = useState("");
@@ -31,6 +32,7 @@ export function useChannelDetail(account: ChannelAccount) {
         name,
         appId,
         isActive,
+        queueId,
         secretKey,
         accessToken,
         refreshToken,
@@ -59,6 +61,8 @@ export function useChannelDetail(account: ChannelAccount) {
     onAppIdChange: setAppId,
     isActive,
     onActiveChange: setActive,
+    queueId,
+    onQueueChange: setQueueId,
     secretKey,
     onSecretKeyChange: setSecretKey,
     accessToken,

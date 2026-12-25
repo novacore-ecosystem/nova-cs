@@ -12,6 +12,7 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { useT } from "@/shared/i18n";
+import { QueueSelect } from "../queue-select";
 import { useChannelCreateDialog } from "./useChannelCreateDialog";
 
 export interface ChannelCreateDialogProps {
@@ -93,6 +94,10 @@ export function ChannelCreateDialog({
               onChange={e => onChange({ refreshToken: e.target.value })}
             />
           </label>
+          <QueueSelect
+            value={form.queueId}
+            onChange={queueId => onChange({ queueId })}
+          />
           {error ? <p className="text-destructive">{error}</p> : null}
         </div>
         <DialogFooter>

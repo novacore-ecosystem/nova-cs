@@ -4,6 +4,7 @@ import type {
   ChannelAccount,
   ChannelAccountCreate,
   ChannelAccountUpdate,
+  SupportQueue,
   ContactRequest,
   Conversation,
   ConversationCounts,
@@ -75,6 +76,7 @@ export interface SupportAdminService {
 
 export interface ChannelAccountService {
   list(): Promise<ChannelAccount[]>;
+  queues(): Promise<SupportQueue[]>;
   create(input: ChannelAccountCreate): Promise<void>;
   update(account: ChannelAccount, input: ChannelAccountUpdate): Promise<void>;
 }

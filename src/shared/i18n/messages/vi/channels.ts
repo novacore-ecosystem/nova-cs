@@ -18,6 +18,8 @@ export const channels = {
   save: "Lưu",
   saving: "Đang lưu...",
   saved: "Đã lưu tài khoản",
+  defaultQueue: "Hàng đợi mặc định",
+  queueHint: "Hội thoại từ tài khoản này sẽ chờ trong hàng đợi này",
   keepSecret: "Để trống để giữ giá trị hiện tại",
   copy: "Sao chép",
   copied: "Đã sao chép",
@@ -30,6 +32,7 @@ export const channels = {
     secretKey: "Secret key của app",
     accessToken: "Access token",
     refreshToken: "Refresh token",
+    queue: "Hàng đợi",
     active: "Nhận và gửi tin nhắn",
   },
   tabs: {

@@ -14,6 +14,7 @@ const EMPTY = {
   secretKey: "",
   accessToken: "",
   refreshToken: "",
+  queueId: null as string | null,
 };
 
 export function useChannelCreateDialog(onClose: () => void) {

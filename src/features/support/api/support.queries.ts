@@ -271,6 +271,13 @@ export function useChannelAccountsQuery() {
   });
 }
 
+export function useSupportQueuesQuery() {
+  return useQuery({
+    queryKey: [...keys.channels, "queues"],
+    queryFn: () => services().channels.queues(),
+  });
+}
+
 export function useCreateChannelAccountMutation() {
   const invalidate = useInvalidate(keys.channels);
   return useMutation({

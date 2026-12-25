@@ -18,6 +18,8 @@ export const channels = {
   save: "Save",
   saving: "Saving...",
   saved: "Account saved",
+  defaultQueue: "Default queue",
+  queueHint: "Conversations from this account wait in this queue",
   keepSecret: "Leave blank to keep the current value",
   copy: "Copy",
   copied: "Copied",
@@ -30,6 +32,7 @@ export const channels = {
     secretKey: "App secret key",
     accessToken: "Access token",
     refreshToken: "Refresh token",
+    queue: "Queue",
     active: "Receive and send messages",
   },
   tabs: {
