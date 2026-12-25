@@ -1,0 +1,51 @@
+export const channels = {
+  tabGeneral: "Chung",
+  tabChannels: "Kênh",
+  add: "Thêm tài khoản",
+  empty: "Chưa kết nối tài khoản nào.",
+  pick: "Chọn một tài khoản để xem cấu hình.",
+  inactive: "Đã tắt",
+  status: {
+    needsAuthorization: "Cần cấp quyền lại",
+    missing: "Chưa có token",
+    expired: "Token hết hạn",
+    connected: "Đã kết nối",
+  },
+  createTitle: "Kết nối Zalo Official Account",
+  createDescription: "Dùng app đã tạo cho công ty bạn trên Zalo.",
+  created: "Đã kết nối tài khoản",
+  create: "Kết nối",
+  save: "Lưu",
+  saving: "Đang lưu...",
+  saved: "Đã lưu tài khoản",
+  keepSecret: "Để trống để giữ giá trị hiện tại",
+  copy: "Sao chép",
+  copied: "Đã sao chép",
+  webhookUrl: "Địa chỉ webhook",
+  webhookEvents: "Sự kiện cần đăng ký",
+  fields: {
+    externalId: "Id Official Account",
+    name: "Tên hiển thị",
+    appId: "App id",
+    secretKey: "Secret key của app",
+    accessToken: "Access token",
+    refreshToken: "Refresh token",
+    active: "Nhận và gửi tin nhắn",
+  },
+  tabs: {
+    connection: "Kết nối",
+    tokens: "Token",
+    webhook: "Webhook",
+  },
+  howTo: {
+    connectionTitle: "Lấy các giá trị này ở đâu",
+    connectionBody:
+      "Vào trang nhà phát triển Zalo, mở app của bạn: app id và secret key nằm ở trang cài đặt app, id Official Account nằm ở trang Official Account. Mỗi công ty dùng app riêng; cần hỗ trợ tạo app, hãy liên hệ đội ngũ NovaCore.",
+    tokensTitle: "Lấy token",
+    tokensBody:
+      "Tạo OA access token và refresh token cho app trong Zalo API explorer rồi dán cả hai vào đây. NovaCore tự làm mới access token; refresh token chỉ dùng được một lần nên đừng dùng cùng token ở nơi khác. Cấp quyền lại khi trạng thái yêu cầu.",
+    webhookTitle: "Kết nối Zalo với NovaCore",
+    webhookBody:
+      "Trong app Zalo mở mục Webhook, dán địa chỉ ở trên và chọn các sự kiện được liệt kê. Sau đó nhắn thử vào Official Account: tin sẽ hiện trong Hội thoại.",
+  },
+} as const;

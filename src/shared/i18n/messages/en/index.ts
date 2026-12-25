@@ -7,10 +7,12 @@ import { requests } from "./requests";
 import { chat } from "./chat";
 import { common } from "./common";
 import { shell } from "./shell";
+import { channels } from "./channels";
 
 export const en = {
   common,
   shell,
+  channels,
   chat,
   requests,
   mail,

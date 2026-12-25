@@ -1,0 +1,51 @@
+export const channels = {
+  tabGeneral: "General",
+  tabChannels: "Channels",
+  add: "Add account",
+  empty: "No account connected yet.",
+  pick: "Pick an account to see its settings.",
+  inactive: "Inactive",
+  status: {
+    needsAuthorization: "Authorize again",
+    missing: "No token",
+    expired: "Token expired",
+    connected: "Connected",
+  },
+  createTitle: "Connect a Zalo Official Account",
+  createDescription: "Use the app created for your company on Zalo.",
+  created: "Account connected",
+  create: "Connect",
+  save: "Save",
+  saving: "Saving...",
+  saved: "Account saved",
+  keepSecret: "Leave blank to keep the current value",
+  copy: "Copy",
+  copied: "Copied",
+  webhookUrl: "Webhook URL",
+  webhookEvents: "Events to subscribe",
+  fields: {
+    externalId: "Official Account id",
+    name: "Display name",
+    appId: "App id",
+    secretKey: "App secret key",
+    accessToken: "Access token",
+    refreshToken: "Refresh token",
+    active: "Receive and send messages",
+  },
+  tabs: {
+    connection: "Connection",
+    tokens: "Tokens",
+    webhook: "Webhook",
+  },
+  howTo: {
+    connectionTitle: "Where to find these values",
+    connectionBody:
+      "In the Zalo developer site open your app: the app id and secret key are on its settings page, the Official Account id is on the Official Account page. Each company uses its own app; ask the NovaCore team if you need help creating it.",
+    tokensTitle: "Getting the tokens",
+    tokensBody:
+      "Create an OA access token and a refresh token for your app in the Zalo API explorer, then paste both here. NovaCore renews the access token by itself; a refresh token works once, so never use the same one elsewhere. Authorize again when the status asks for it.",
+    webhookTitle: "Connecting Zalo to NovaCore",
+    webhookBody:
+      "In your Zalo app open Webhook, paste the URL above and tick the events listed. Then send a message to your Official Account: it should appear in Conversations.",
+  },
+} as const;
