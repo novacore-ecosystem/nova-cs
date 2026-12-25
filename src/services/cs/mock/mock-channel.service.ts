@@ -87,4 +87,21 @@ export const mockChannelService: ChannelAccountService = {
           },
     );
   },
+
+  async authorize(account) {
+    await delay(400, 700);
+    const current = accountOf(account.id);
+
+    accounts = accounts.map(a =>
+      a.id !== current.id
+        ? a
+        : {
+            ...a,
+            hasRefreshToken: true,
+            needsReauthorization: false,
+            accessTokenExpiresAt: new Date(Date.now() + DAY_MS).toISOString(),
+            tokensUpdatedAt: nowIso(),
+          },
+    );
+  },
 };

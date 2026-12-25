@@ -79,4 +79,5 @@ export interface ChannelAccountService {
   queues(): Promise<SupportQueue[]>;
   create(input: ChannelAccountCreate): Promise<void>;
   update(account: ChannelAccount, input: ChannelAccountUpdate): Promise<void>;
+  authorize(account: ChannelAccount): Promise<void>;
 }

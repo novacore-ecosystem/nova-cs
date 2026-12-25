@@ -23,5 +23,12 @@ export function createRealChannelService(): ChannelAccountService {
     async update(account, input) {
       await chatCall<boolean>(`${CHANNELS}/${account.id}`, send("PUT", input));
     },
+
+    async authorize(account) {
+      await chatCall<boolean>(
+        `${CHANNELS}/${account.id}/authorize`,
+        send("POST", {}),
+      );
+    },
   };
 }

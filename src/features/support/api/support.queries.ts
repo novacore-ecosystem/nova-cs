@@ -297,3 +297,12 @@ export function useUpdateChannelAccountMutation() {
     onSuccess: invalidate,
   });
 }
+
+export function useAuthorizeChannelAccountMutation() {
+  const invalidate = useInvalidate(keys.channels);
+  return useMutation({
+    mutationFn: (account: ChannelAccount) =>
+      services().channels.authorize(account),
+    onSuccess: invalidate,
+  });
+}
