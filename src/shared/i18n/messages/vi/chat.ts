@@ -57,12 +57,14 @@ export const chat: Messages<typeof en> = {
   conversationTools: "Công cụ cuộc trò chuyện",
   transferAction: "Chuyển tiếp",
   transferTitle: "Chuyển tiếp cuộc trò chuyện",
-  transferDescription: "Giao cuộc trò chuyện cho đồng nghiệp. Người đó sẽ là người trả lời.",
+  transferDescription:
+    "Giao cuộc trò chuyện cho đồng nghiệp. Người đó sẽ là người trả lời.",
   transferAgent: "Đồng nghiệp",
   transferPick: "Chọn đồng nghiệp",
   transferSearch: "Tìm theo tên (từ 2 chữ cái)",
   transferMessage: "Lời nhắn cho người tiếp quản",
-  transferMessageHint: "Không bắt buộc. Lưu thành ghi chú nội bộ để họ đọc trước.",
+  transferMessageHint:
+    "Không bắt buộc. Lưu thành ghi chú nội bộ để họ đọc trước.",
   transferConfirm: "Chuyển tiếp",
   transferred: "Đã chuyển cho {{name}}",
   noTeammates: "Chưa có đồng nghiệp nào khác",
@@ -89,4 +91,27 @@ export const chat: Messages<typeof en> = {
   noMessages: "Chưa có tin nhắn",
   retrySend: "Gửi lại",
   newMessages: "{{count}} tin mới",
+  notice: {
+    deliveryFailed: "Tin nhắn chưa đến được khách trên {{channel}}",
+    deliveryReauthorize:
+      "{{channel}} từ chối tin nhắn: cần cấp quyền lại tài khoản trong Cài đặt > Kênh",
+    deliveryRateLimited:
+      "{{channel}} đang giới hạn tốc độ gửi, hãy thử lại sau ít phút",
+    deliveryOutsideWindow:
+      "{{channel}} chỉ nhận trả lời trong khung thời gian sau khi khách nhắn; tin chưa được gửi",
+    deliveryUnreachable:
+      "Không liên hệ được khách trên {{channel}} (có thể khách đã bỏ theo dõi)",
+    deliveryInvalidMessage:
+      "{{channel}} không chấp nhận tin này (loại hoặc độ dài)",
+    deliveryQuota: "{{channel}} từ chối tin: hết hạn mức hoặc số dư gửi",
+    agentJoined: "Một nhân viên đã tham gia hội thoại",
+    assigneeChanged: "Hội thoại được giao cho nhân viên khác",
+    groupCreated: "Đã tạo nhóm",
+    memberAdded: "Đã thêm thành viên",
+    memberLeft: "Một thành viên đã rời nhóm",
+    memberRemoved: "Một thành viên đã bị xóa khỏi nhóm",
+    ownerChanged: "Chủ nhóm đã thay đổi",
+    deputyAppointed: "Đã bổ nhiệm phó nhóm",
+    deputyDismissed: "Đã bãi nhiệm phó nhóm",
+  },
 };

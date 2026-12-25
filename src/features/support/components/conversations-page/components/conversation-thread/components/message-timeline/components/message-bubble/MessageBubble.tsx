@@ -6,6 +6,7 @@ import type {
 } from "@novacore-ecosystem/frontend-foundation/chat";
 import { memo } from "react";
 
+import { parseNotice } from "@/shared/chat/chat.notice";
 import { useT } from "@/shared/i18n";
 
 const REACTIONS: { type: ChatReactionType; icon: string }[] = [
@@ -19,7 +20,8 @@ const REACTIONS: { type: ChatReactionType; icon: string }[] = [
 ];
 
 const ICON_OF = Object.fromEntries(
-  REACTIONS.map(x => [x.type, x.icon])) as Record<ChatReactionType, string>;
+  REACTIONS.map(x => [x.type, x.icon]),
+) as Record<ChatReactionType, string>;
 
 export interface MessageBubbleProps {
   message: ChatMessage;
@@ -48,20 +50,27 @@ function MessageBubbleView({
   const isRecalled = m.status === "Recalled";
   const enter = isNew ? "msg-enter " : "";
 
-  if (isSystem)
+  if (isSystem) {
+    const notice = parseNotice(m.content);
+    const text = notice
+      ? t(`chat.notice.${notice.key}`, { channel: notice.channel })
+      : m.content;
+
     return (
       <li
         id={`msg-${m.id}`}
         className={`${enter}text-center text-xs text-muted-foreground`}
       >
-        {m.content}
+        {text}
       </li>
     );
+  }
 
   const mine = m.reactions.find(x => x.participantId === selfId)?.type ?? null;
   const counts = m.reactions.reduce<Partial<Record<ChatReactionType, number>>>(
     (all, x) => ({ ...all, [x.type]: (all[x.type] ?? 0) + 1 }),
-    {});
+    {},
+  );
   const ring = highlighted ? "ring-2 ring-warning " : "";
   const tone = isMine
     ? "ml-auto rounded-br-sm bg-primary text-primary-foreground"
@@ -87,7 +96,8 @@ function MessageBubbleView({
                 {ICON_OF[type]}
                 {count > 1 ? <span className="ml-0.5">{count}</span> : null}
               </span>
-            ))}
+            ),
+          )}
         </div>
       ) : null}
 
@@ -101,7 +111,9 @@ function MessageBubbleView({
               type="button"
               aria-label={r.type}
               aria-pressed={mine === r.type}
-              onClick={() => void onReact(m.id, mine === r.type ? null : r.type)}
+              onClick={() =>
+                void onReact(m.id, mine === r.type ? null : r.type)
+              }
               className={`rounded-full px-1 text-sm transition-transform hover:scale-125 ${mine === r.type ? "bg-accent" : ""}`}
             >
               {r.icon}

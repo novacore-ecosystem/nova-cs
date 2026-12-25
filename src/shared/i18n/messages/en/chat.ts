@@ -54,7 +54,8 @@ export const chat = {
   conversationTools: "Conversation tools",
   transferAction: "Transfer",
   transferTitle: "Transfer conversation",
-  transferDescription: "Hand this conversation to a teammate. They become the one who replies.",
+  transferDescription:
+    "Hand this conversation to a teammate. They become the one who replies.",
   transferAgent: "Teammate",
   transferPick: "Choose a teammate",
   transferSearch: "Search by name (2 letters or more)",
@@ -86,4 +87,28 @@ export const chat = {
   noMessages: "No messages yet",
   retrySend: "Send again",
   newMessages: "{{count}} new",
+  notice: {
+    deliveryFailed: "The message did not reach the customer on {{channel}}",
+    deliveryReauthorize:
+      "{{channel}} refused the message: the account must be authorized again in Settings > Channels",
+    deliveryRateLimited:
+      "{{channel}} is limiting sends right now, try again in a moment",
+    deliveryOutsideWindow:
+      "{{channel}} only accepts replies within its messaging window after the customer wrote; the message was not delivered",
+    deliveryUnreachable:
+      "The customer cannot be reached on {{channel}} (they may have unfollowed the account)",
+    deliveryInvalidMessage:
+      "{{channel}} rejected this message (type or length not accepted)",
+    deliveryQuota:
+      "{{channel}} refused the message: sending quota or balance is used up",
+    agentJoined: "An agent joined the conversation",
+    assigneeChanged: "The conversation was assigned to another agent",
+    groupCreated: "Group created",
+    memberAdded: "Members were added",
+    memberLeft: "A member left",
+    memberRemoved: "A member was removed",
+    ownerChanged: "The group owner changed",
+    deputyAppointed: "A deputy was appointed",
+    deputyDismissed: "A deputy was dismissed",
+  },
 } as const;
