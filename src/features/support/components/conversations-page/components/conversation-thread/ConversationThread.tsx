@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { ArrowRightLeft, Flag, XCircle } from "lucide-react";
+import { ArrowRightLeft, Flag, UserMinus, XCircle } from "lucide-react";
 import {
   Button,
   RelativeTime,
@@ -126,6 +126,7 @@ export function ConversationThread(props: ConversationThreadProps) {
     canManage,
     manageReason,
     placeholder,
+    isUnfollowed,
     hint,
     subline,
     send,
@@ -192,6 +193,21 @@ export function ConversationThread(props: ConversationThreadProps) {
             </p>
             <p className="mt-0.5 whitespace-pre-wrap break-words text-muted-foreground">
               {c.handoff.message || t("chat.handoffNoMessage")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {isUnfollowed ? (
+        <div
+          role="note"
+          className="msg-enter flex gap-3 border-b border-warning/30 bg-warning/10 px-4 py-3 text-sm"
+        >
+          <UserMinus className="mt-0.5 size-4 shrink-0 text-warning" />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">{t("chat.unfollowedTitle")}</p>
+            <p className="mt-0.5 text-muted-foreground">
+              {t("chat.unfollowedBody", { channel: c.channel ?? "" })}
             </p>
           </div>
         </div>

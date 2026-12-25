@@ -20,13 +20,16 @@ export function useConversationThread({
 
   const isMine = c.assignee === me && c.status === "Open";
   const unassigned = c.status === "Waiting";
-  const canCompose = canReply && (isMine || unassigned);
+  const isUnfollowed = c.follow === "Unfollowed";
+  const canCompose = canReply && !isUnfollowed && (isMine || unassigned);
   const canManage = canReply && isMine;
   const manageReason = canReply ? t("chat.replyFirst") : t("chat.noReplyRight");
 
   const placeholder =
     c.status === "Closed"
       ? t("chat.closedPlaceholder")
+      : isUnfollowed
+        ? t("chat.unfollowedPlaceholder")
       : !canReply
         ? t("chat.noReplyRight")
         : unassigned
@@ -64,6 +67,7 @@ export function useConversationThread({
   };
 
   return {
+    isUnfollowed,
     text,
     setText,
     sending,

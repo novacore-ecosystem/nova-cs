@@ -149,6 +149,10 @@ export function ConversationList({
                       {c.assignee ?? ""}
                     </span>
                   )}
+                  {c.channel ? <Badge variant="outline">{c.channel}</Badge> : null}
+                  {c.follow === "Unfollowed" ? (
+                    <Badge variant="warning">{t("chat.unfollowed")}</Badge>
+                  ) : null}
                   {c.handoff ? (
                     <Badge variant={c.handoff.seen ? "outline" : "warning"}>
                       <ArrowRightLeft className="mr-1 size-3" />

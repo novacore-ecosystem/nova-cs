@@ -17,6 +17,13 @@ describe("parseNotice", () => {
     });
   });
 
+  it("reads the follow notices of a channel", () => {
+    expect(parseNotice("contact.unfollowed:Zalo")).toEqual({
+      key: "contactUnfollowed",
+      channel: "Zalo",
+    });
+  });
+
   it("leaves plain text alone", () => {
     expect(parseNotice("Customer left the page")).toBeNull();
   });

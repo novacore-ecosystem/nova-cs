@@ -47,6 +47,10 @@ export const chat = {
   tabClosed: "Closed",
   tabFlagged: "Flagged",
   statusWaiting: "Unassigned",
+  unfollowed: "Unfollowed",
+  unfollowedPlaceholder: "The customer unfollowed the account",
+  unfollowedTitle: "This customer unfollowed your account",
+  unfollowedBody: "{{channel}} only delivers messages to people who follow the account. You can reply again as soon as the customer follows it or writes first.",
   statusOpen: "Open",
   statusClosed: "Closed",
   onPage: "On {{page}}",
@@ -110,5 +114,7 @@ export const chat = {
     ownerChanged: "The group owner changed",
     deputyAppointed: "A deputy was appointed",
     deputyDismissed: "A deputy was dismissed",
+    contactFollowed: "The customer followed the account on {{channel}}",
+    contactUnfollowed: "The customer unfollowed the account on {{channel}}",
   },
 } as const;

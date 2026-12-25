@@ -16,6 +16,8 @@ const NOTICE_KEYS: Record<string, string> = {
   "owner.changed": "ownerChanged",
   "deputy.appointed": "deputyAppointed",
   "deputy.dismissed": "deputyDismissed",
+  "contact.followed": "contactFollowed",
+  "contact.unfollowed": "contactUnfollowed",
 };
 
 export interface ParsedNotice {
@@ -31,5 +33,7 @@ export function parseNotice(content: string): ParsedNotice | null {
   const key = NOTICE_KEYS[code];
   if (!key) return null;
 
-  return { key, channel: code.startsWith("channel.") ? subject : "" };
+  const hasChannel = code.startsWith("channel.") || code.startsWith("contact.");
+
+  return { key, channel: hasChannel ? subject : "" };
 }

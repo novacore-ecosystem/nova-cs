@@ -50,6 +50,10 @@ export const chat: Messages<typeof en> = {
   tabClosed: "Đã đóng",
   tabFlagged: "Gắn cờ",
   statusWaiting: "Chưa nhận",
+  unfollowed: "Đã bỏ theo dõi",
+  unfollowedPlaceholder: "Khách đã bỏ theo dõi tài khoản",
+  unfollowedTitle: "Khách này đã bỏ theo dõi tài khoản của bạn",
+  unfollowedBody: "{{channel}} chỉ chuyển tin nhắn cho người đang theo dõi tài khoản. Bạn trả lời lại được khi khách theo dõi lại hoặc nhắn trước.",
   statusOpen: "Đang mở",
   statusClosed: "Đã đóng",
   onPage: "Tại {{page}}",
@@ -113,5 +117,7 @@ export const chat: Messages<typeof en> = {
     ownerChanged: "Chủ nhóm đã thay đổi",
     deputyAppointed: "Đã bổ nhiệm phó nhóm",
     deputyDismissed: "Đã bãi nhiệm phó nhóm",
+    contactFollowed: "Khách đã theo dõi tài khoản trên {{channel}}",
+    contactUnfollowed: "Khách đã bỏ theo dõi tài khoản trên {{channel}}",
   },
 };

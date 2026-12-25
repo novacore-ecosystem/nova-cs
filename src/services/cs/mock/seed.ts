@@ -201,6 +201,17 @@ const CONVERSATION_SEEDS: ConversationSeed[] = [
   },
 ];
 
+/** Channel and follow state of a few chats so the badges can be reviewed */
+const CHANNEL_SAMPLES: Record<
+  string,
+  Pick<Conversation, "channel" | "follow">
+> = {
+  "conv-001": { channel: "Zalo", follow: "Following" },
+  "conv-002": { channel: "Zalo", follow: "Unfollowed" },
+  "conv-004": { channel: "Facebook", follow: null },
+  "conv-005": { channel: "Zalo", follow: "Following" },
+};
+
 const PHOTO_SVG =
   "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='150'>" +
   "<rect width='240' height='150' fill='#cbd5e1'/>" +
@@ -284,6 +295,7 @@ export function seedConversations(): Conversation[] {
         ? { ...s.handoff, at: minutesAgo(s.handoffAge ?? 5), seen: false }
         : null,
       unread: s.unread ?? 0,
+      ...CHANNEL_SAMPLES[s.id],
       updatedAt: minutesAgo(s.age),
     };
   });

@@ -73,6 +73,10 @@ export interface Conversation {
   flagged: boolean;
   /** Visitor messages the agent has not opened yet */
   unread: number;
+  /** Channel the customer writes from; empty for the website chat */
+  channel?: ChannelKind | null;
+  /** Whether the customer still follows the account; only channels with a follow state */
+  follow?: "Following" | "Unfollowed" | null;
   updatedAt: string;
 }
 
