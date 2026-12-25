@@ -67,7 +67,7 @@ export const channels = {
   authorize: {
     button: "Connect with Zalo",
     hint: "Opens the Zalo consent page and stores the tokens for you, no copy and paste.",
-    title: "Allow NovaCore to use {name}",
+    title: "Allow NovaCore to use {{name}}",
     description:
       "You will be sent to Zalo to approve access for this Official Account. NovaCore stores the tokens encrypted and renews them by itself.",
     permissions: {

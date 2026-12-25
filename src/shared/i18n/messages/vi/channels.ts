@@ -67,7 +67,7 @@ export const channels = {
   authorize: {
     button: "Kết nối với Zalo",
     hint: "Mở trang cấp quyền của Zalo và tự lưu token, không cần sao chép thủ công.",
-    title: "Cho phép NovaCore dùng {name}",
+    title: "Cho phép NovaCore dùng {{name}}",
     description:
       "Bạn sẽ được chuyển sang Zalo để chấp thuận quyền truy cập cho Official Account này. NovaCore lưu token đã mã hóa và tự gia hạn.",
     permissions: {
