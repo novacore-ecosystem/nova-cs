@@ -40,6 +40,21 @@ export const channels = {
     tokens: "Tokens",
     webhook: "Webhook",
   },
+  authorize: {
+    button: "Connect with Zalo",
+    hint: "Opens the Zalo consent page and stores the tokens for you, no copy and paste.",
+    title: "Allow NovaCore to use {name}",
+    description:
+      "You will be sent to Zalo to approve access for this Official Account. NovaCore stores the tokens encrypted and renews them by itself.",
+    permissions: {
+      read: "Receive messages and events of the Official Account",
+      send: "Send messages to followers as the Official Account",
+      profile: "Read the profile of followers who message you",
+    },
+    allow: "Allow access",
+    cancel: "Cancel",
+    done: "Zalo connected, tokens stored",
+  },
   howTo: {
     connectionTitle: "Where to find these values",
     connectionBody:

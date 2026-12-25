@@ -17,6 +17,7 @@ import type { ChannelAccount } from "@/services/cs/cs.types";
 import { useT } from "@/shared/i18n";
 import { WEBHOOK_EVENTS } from "../../channel.utils";
 import { QueueSelect } from "../queue-select";
+import { ChannelAuthorizeDialog } from "./components";
 import { useChannelDetail } from "./useChannelDetail";
 
 export interface ChannelDetailProps {
@@ -97,6 +98,14 @@ export function ChannelDetail({ account }: ChannelDetailProps) {
 
         <TabsContent value="tokens">
           <ContentPanel className="max-w-xl space-y-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3 rounded-md border border-border p-3">
+              <Button type="button" onClick={detail.onAuthorizeOpen}>
+                {t("channels.authorize.button")}
+              </Button>
+              <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+                {t("channels.authorize.hint")}
+              </p>
+            </div>
             <label className="block space-y-1">
               <span className="font-medium">
                 {t("channels.fields.accessToken")}
@@ -129,6 +138,11 @@ export function ChannelDetail({ account }: ChannelDetailProps) {
           <HowTo title={t("channels.howTo.tokensTitle")} className="mt-4">
             {t("channels.howTo.tokensBody")}
           </HowTo>
+          <ChannelAuthorizeDialog
+            account={account}
+            open={detail.isAuthorizeOpen}
+            onClose={detail.onAuthorizeClose}
+          />
         </TabsContent>
 
         <TabsContent value="webhook">

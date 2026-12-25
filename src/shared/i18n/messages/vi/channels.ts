@@ -40,6 +40,21 @@ export const channels = {
     tokens: "Token",
     webhook: "Webhook",
   },
+  authorize: {
+    button: "Kết nối với Zalo",
+    hint: "Mở trang cấp quyền của Zalo và tự lưu token, không cần sao chép thủ công.",
+    title: "Cho phép NovaCore dùng {name}",
+    description:
+      "Bạn sẽ được chuyển sang Zalo để chấp thuận quyền truy cập cho Official Account này. NovaCore lưu token đã mã hóa và tự gia hạn.",
+    permissions: {
+      read: "Nhận tin nhắn và sự kiện của Official Account",
+      send: "Gửi tin nhắn tới người theo dõi bằng Official Account",
+      profile: "Xem hồ sơ của người theo dõi nhắn tin cho bạn",
+    },
+    allow: "Cho phép",
+    cancel: "Hủy",
+    done: "Đã kết nối Zalo, token đã được lưu",
+  },
   howTo: {
     connectionTitle: "Lấy các giá trị này ở đâu",
     connectionBody:

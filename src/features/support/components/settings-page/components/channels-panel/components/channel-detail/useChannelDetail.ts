@@ -24,6 +24,7 @@ export function useChannelDetail(account: ChannelAccount) {
   const [accessToken, setAccessToken] = useState("");
   const [refreshToken, setRefreshToken] = useState("");
   const [error, setError] = useState("");
+  const [isAuthorizeOpen, setAuthorizeOpen] = useState(false);
 
   async function onSave() {
     setError("");
@@ -69,6 +70,9 @@ export function useChannelDetail(account: ChannelAccount) {
     onAccessTokenChange: setAccessToken,
     refreshToken,
     onRefreshTokenChange: setRefreshToken,
+    isAuthorizeOpen,
+    onAuthorizeOpen: () => setAuthorizeOpen(true),
+    onAuthorizeClose: () => setAuthorizeOpen(false),
     isSaving: update.isPending,
     error,
     onSave,
