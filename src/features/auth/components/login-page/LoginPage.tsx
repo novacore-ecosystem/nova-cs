@@ -6,6 +6,7 @@ import {
   FormField,
   Input,
   PasswordInput,
+  TenantSelector,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { useLoginPage } from "./useLoginPage";
@@ -14,11 +15,22 @@ import { useT } from "@/shared/i18n";
 
 interface LoginPageProps {
   demoAccounts: { username: string; label: string }[];
+  /** App code when the user must pick a tenant first; null when the env fixes it */
+  tenantAppCode: string | null;
 }
 
-export function LoginPage({ demoAccounts }: LoginPageProps) {
+export function LoginPage({ demoAccounts, tenantAppCode }: LoginPageProps) {
   const t = useT();
-  const { form, submit, error, pending, signInAs } = useLoginPage();
+  const {
+    form,
+    submit,
+    error,
+    pending,
+    signInAs,
+    tenantDirectory,
+    selectedTenant,
+    setSelectedTenant,
+  } = useLoginPage(tenantAppCode);
   const {
     register,
     formState: { errors },
@@ -56,6 +68,16 @@ export function LoginPage({ demoAccounts }: LoginPageProps) {
             </p>
           </div>
           <Form form={form} onSubmit={submit} className="grid gap-4">
+            {tenantDirectory ? (
+              <FormField label={t("login.tenant")} htmlFor="tenant">
+                <TenantSelector
+                  service={tenantDirectory}
+                  value={selectedTenant}
+                  onChange={setSelectedTenant}
+                  disabled={pending}
+                />
+              </FormField>
+            ) : null}
             <FormField
               label={t("login.username")}
               htmlFor="username"

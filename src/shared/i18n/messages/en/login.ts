@@ -4,6 +4,8 @@ export const login = {
   workspace: "NovaCore workspace",
   signIn: "Sign in",
   signInHint: "Use your NovaCore account to open the workspace.",
+  tenant: "Tenant",
+  tenantRequired: "Pick your tenant first",
   username: "Username",
   password: "Password",
   devAccounts: "Development accounts (mock sign-in, any password)",

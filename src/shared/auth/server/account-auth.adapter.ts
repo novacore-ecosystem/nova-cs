@@ -20,6 +20,7 @@ export interface AccountLoginResult {
 export async function accountLogin(
   username: string,
   password: string,
+  pickedClientKey?: string,
 ): Promise<AccountLoginResult | { error: string; status: number }> {
   const origin = serverApiOrigin();
   if (!origin) return { error: "API proxy is not configured", status: 500 };
@@ -28,7 +29,7 @@ export async function accountLogin(
     "content-type": "application/json",
     accept: "application/json",
   };
-  const clientKey = serverEnv.tenantClientKey();
+  const clientKey = serverEnv.tenantClientKey() || pickedClientKey;
   const appCode = serverEnv.appCode();
   if (clientKey) headers["x-tenant-client-key"] = clientKey;
   if (appCode) headers["x-app-key"] = appCode;

@@ -1,8 +1,12 @@
-import { CLEAR_SESSION_COOKIE } from "@/shared/lib/server/session";
+import {
+  CLEAR_SESSION_COOKIE,
+  CLEAR_TENANT_KEY_COOKIE,
+} from "@/shared/lib/server/session";
 
 /** Clears the session cookie */
 export async function POST(): Promise<Response> {
   const response = Response.json({ success: true, data: {} });
   response.headers.append("set-cookie", CLEAR_SESSION_COOKIE);
+  response.headers.append("set-cookie", CLEAR_TENANT_KEY_COOKIE);
   return response;
 }

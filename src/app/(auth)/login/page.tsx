@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { LoginPage } from "@/features/auth";
 import { getServerSession } from "@/shared/auth/server/get-server-session";
-import { resolveAuthMode } from "@/shared/lib/env";
+import { resolveAuthMode, serverEnv } from "@/shared/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -15,5 +15,7 @@ const DEMO_ACCOUNTS = [
 export default async function Page() {
   if (await getServerSession()) redirect("/");
   const demoAccounts = resolveAuthMode() === "mock" ? DEMO_ACCOUNTS : [];
-  return <LoginPage demoAccounts={demoAccounts} />;
+  const needsTenant = resolveAuthMode() === "accounts" && !serverEnv.tenantClientKey();
+  const tenantAppCode = needsTenant ? serverEnv.appCode() || null : null;
+  return <LoginPage demoAccounts={demoAccounts} tenantAppCode={tenantAppCode} />;
 }

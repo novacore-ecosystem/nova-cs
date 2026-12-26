@@ -5,12 +5,13 @@ import {
   mockLogin,
 } from "@/shared/auth/server/mock-auth.adapter";
 import { accountLogin } from "@/shared/auth/server/account-auth.adapter";
-import { resolveAuthMode } from "@/shared/lib/env";
-import { sessionCookie } from "@/shared/lib/server/session";
+import { resolveAuthMode, serverEnv } from "@/shared/lib/env";
+import { sessionCookie, tenantKeyCookie } from "@/shared/lib/server/session";
 
 interface LoginBody {
   username?: string;
   password?: string;
+  tenantClientKey?: string;
 }
 
 const failure = (message: string, status: number) =>
@@ -36,7 +37,8 @@ export async function POST(request: NextRequest): Promise<Response> {
     return response;
   }
 
-  const result = await accountLogin(username, password);
+  const pickedKey = serverEnv.tenantClientKey() ? "" : (body?.tenantClientKey ?? "").trim();
+  const result = await accountLogin(username, password, pickedKey || undefined);
   if ("error" in result) return failure(result.error, result.status);
 
   const response = Response.json({ success: true, data: {} });
@@ -44,5 +46,9 @@ export async function POST(request: NextRequest): Promise<Response> {
     "set-cookie",
     sessionCookie(result.token, result.expiresAt),
   );
+  if (pickedKey)
+    response.headers.append(
+      "set-cookie",
+      tenantKeyCookie(pickedKey, result.expiresAt));
   return response;
 }

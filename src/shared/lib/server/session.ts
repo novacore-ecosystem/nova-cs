@@ -31,3 +31,21 @@ export function sessionCookie(value: string, expiresAt: number | null): string {
 }
 
 export const CLEAR_SESSION_COOKIE = `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
+
+/** Cookie holding the client key of the tenant picked at sign-in; public, httpOnly all the same */
+export const TENANT_KEY_COOKIE = `${SESSION_COOKIE}TenantKey`;
+
+export function tenantKeyCookie(value: string, expiresAt: number | null): string {
+  return [
+    `${TENANT_KEY_COOKIE}=${encodeURIComponent(value)}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    process.env.NODE_ENV === "production" ? "Secure" : "",
+    expiresAt ? `Expires=${new Date(expiresAt).toUTCString()}` : "",
+  ]
+    .filter(Boolean)
+    .join("; ");
+}
+
+export const CLEAR_TENANT_KEY_COOKIE = `${TENANT_KEY_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;

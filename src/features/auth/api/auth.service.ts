@@ -21,6 +21,7 @@ async function call(path: string, body?: unknown): Promise<void> {
 }
 
 export const authService = {
-  login: (values: LoginFormValues) => call("login", values),
+  login: (values: LoginFormValues, tenantClientKey?: string) =>
+    call("login", { ...values, tenantClientKey }),
   logout: () => call("logout"),
 };

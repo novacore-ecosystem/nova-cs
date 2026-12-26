@@ -7,6 +7,8 @@ export const login: Messages<typeof en> = {
   workspace: "Không gian NovaCore",
   signIn: "Đăng nhập",
   signInHint: "Dùng tài khoản NovaCore để mở không gian làm việc.",
+  tenant: "Tenant",
+  tenantRequired: "Hãy chọn tenant của bạn trước",
   username: "Tên đăng nhập",
   password: "Mật khẩu",
   devAccounts: "Tài khoản phát triển (đăng nhập giả lập, mật khẩu bất kỳ)",
