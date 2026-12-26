@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "next dev -p 3004",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3004",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,scss,html,json}\" \"*.{json,mjs,js,ts}\" && eslint -c eslint.format.config.mjs --fix \"src/**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
