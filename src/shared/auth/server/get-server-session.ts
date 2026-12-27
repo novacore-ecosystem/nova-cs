@@ -4,7 +4,7 @@ import type { SessionUser } from "@/shared/auth/session.types";
 import { decodeMockSession } from "./mock-auth.adapter";
 import { userFromToken } from "./account-auth.adapter";
 import { resolveAuthMode } from "@/shared/lib/env";
-import { SESSION_COOKIE, tokenExpiry } from "@/shared/lib/server/session";
+import { SESSION_COOKIE } from "@/shared/lib/server/session";
 
 /** Current user from the httpOnly cookie, or null for a guest */
 export async function getServerSession(): Promise<SessionUser | null> {
@@ -13,8 +13,6 @@ export async function getServerSession(): Promise<SessionUser | null> {
 
   if (resolveAuthMode() === "mock") return decodeMockSession(value);
 
-  const expiry = tokenExpiry(value);
-  if (expiry === null || expiry <= Date.now()) return null;
-
+  // The cookie expires with the token, so a present one is live
   return userFromToken(value);
 }

@@ -1,6 +1,5 @@
 import type { SessionUser } from "@/shared/auth/session.types";
 import { serverApiOrigin, serverEnv } from "@/shared/lib/env";
-import { tokenExpiry } from "@/shared/lib/server/session";
 
 interface LoginEnvelope {
   success?: boolean;
@@ -9,8 +8,8 @@ interface LoginEnvelope {
 }
 
 export interface AccountLoginResult {
-  token: string;
-  expiresAt: number | null;
+  /** Token payload the session cookies are written from */
+  data: unknown;
 }
 
 /**
@@ -56,7 +55,7 @@ export async function accountLogin(
       error: envelope?.message ?? "Sign in failed",
       status: upstream.ok ? 401 : upstream.status,
     };
-  return { token, expiresAt: tokenExpiry(token) };
+  return { data: envelope?.data };
 }
 
 const SOAP = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims";

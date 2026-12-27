@@ -6,7 +6,7 @@ import {
 } from "@/shared/auth/server/mock-auth.adapter";
 import { accountLogin } from "@/shared/auth/server/account-auth.adapter";
 import { resolveAuthMode, serverEnv } from "@/shared/lib/env";
-import { sessionCookie, tenantKeyCookie } from "@/shared/lib/server/session";
+import { appSession } from "@/shared/lib/server/session";
 
 interface LoginBody {
   username?: string;
@@ -29,26 +29,27 @@ export async function POST(request: NextRequest): Promise<Response> {
     const user = mockLogin(username, password);
     if (!user) return failure("Unknown demo account", 401);
 
-    const response = Response.json({ success: true, data: {} });
-    response.headers.append(
-      "set-cookie",
-      sessionCookie(encodeMockSession(user), Date.now() + 8 * 3600_000),
-    );
-    return response;
+    return signedIn({
+      accessToken: encodeMockSession(user),
+      accessTokenExpiresAt: new Date(Date.now() + 8 * 3600_000).toISOString(),
+    });
   }
 
-  const pickedKey = serverEnv.tenantClientKey() ? "" : (body?.tenantClientKey ?? "").trim();
+  const pickedKey = serverEnv.tenantClientKey()
+    ? ""
+    : (body?.tenantClientKey ?? "").trim();
   const result = await accountLogin(username, password, pickedKey || undefined);
   if ("error" in result) return failure(result.error, result.status);
 
+  return signedIn(result.data, pickedKey);
+}
+
+function signedIn(data: unknown, tenantKey?: string): Response {
+  const cookies = appSession.signIn(data, tenantKey);
+  if (!cookies) return failure("Sign in failed", 401);
+
   const response = Response.json({ success: true, data: {} });
-  response.headers.append(
-    "set-cookie",
-    sessionCookie(result.token, result.expiresAt),
-  );
-  if (pickedKey)
-    response.headers.append(
-      "set-cookie",
-      tenantKeyCookie(pickedKey, result.expiresAt));
+  for (const cookie of cookies)
+    response.headers.append("set-cookie", cookie);
   return response;
 }

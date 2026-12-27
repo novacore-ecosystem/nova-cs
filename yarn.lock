@@ -861,18 +861,18 @@ __metadata:
 
 "@novacore-ecosystem/frontend-foundation@file:../common/frontend-foundation::locator=%40novacore%2Fnova-cs%40workspace%3A.":
   version: 0.2.0
-  resolution: "@novacore-ecosystem/frontend-foundation@file:../common/frontend-foundation#../common/frontend-foundation::hash=8e6648&locator=%40novacore%2Fnova-cs%40workspace%3A."
+  resolution: "@novacore-ecosystem/frontend-foundation@file:../common/frontend-foundation#../common/frontend-foundation::hash=498706&locator=%40novacore%2Fnova-cs%40workspace%3A."
   dependencies:
     "@microsoft/signalr": "npm:^8.0.7"
     axios: "npm:^1.7.9"
     libphonenumber-js: "npm:^1.13.10"
-  checksum: 10c0/0cf5b7ab5c6fbff2c6a689658c07ff6914b5fb6b575c0ef889568ee98eeb66311beec08f4064fce83ad0c8830becb28be7fd541c5ed36099725ec322fb803fc7
+  checksum: 10c0/2c78569f2255ba2da75df80af488baa6effc369d65980aa0c9e0b541df5fc43bcd51341539fb1517a9d16b1a62ef851dbe2c324e1f5ffc3335ce9c7f40e5b4a0
   languageName: node
   linkType: hard
 
 "@novacore-ecosystem/frontend-next-shadcn@file:../common/frontend-nextjs/packages/shadcn::locator=%40novacore%2Fnova-cs%40workspace%3A.":
   version: 0.2.0
-  resolution: "@novacore-ecosystem/frontend-next-shadcn@file:../common/frontend-nextjs/packages/shadcn#../common/frontend-nextjs/packages/shadcn::hash=b8633c&locator=%40novacore%2Fnova-cs%40workspace%3A."
+  resolution: "@novacore-ecosystem/frontend-next-shadcn@file:../common/frontend-nextjs/packages/shadcn#../common/frontend-nextjs/packages/shadcn::hash=8ee48c&locator=%40novacore%2Fnova-cs%40workspace%3A."
   dependencies:
     "@radix-ui/react-avatar": "npm:^1.1.2"
     "@radix-ui/react-checkbox": "npm:^1.1.3"
@@ -899,18 +899,18 @@ __metadata:
     next: ^14.0.0 || ^15.0.0
     react: ^18.3.0 || ^19.0.0
     react-dom: ^18.3.0 || ^19.0.0
-  checksum: 10c0/ebd249d15a9f50eb759a0a861b9a592a42c03ab906af43182e1640c88771c820d7e6898c817b37c4c8cab6bd4b3c43cd2d12614af4b7818350239d76187d1014
+  checksum: 10c0/3a4dc9507cbd7e560e5d70ed1893a13758ff512ab7d417a60c561373499e6fe4d812a056ad6bbad1aa34b6342d841972167060ad7494a1ad6fbf59f4314c81f5
   languageName: node
   linkType: hard
 
 "@novacore-ecosystem/frontend-next@file:../common/frontend-nextjs/packages/next::locator=%40novacore%2Fnova-cs%40workspace%3A.":
   version: 0.2.0
-  resolution: "@novacore-ecosystem/frontend-next@file:../common/frontend-nextjs/packages/next#../common/frontend-nextjs/packages/next::hash=7a63b8&locator=%40novacore%2Fnova-cs%40workspace%3A."
+  resolution: "@novacore-ecosystem/frontend-next@file:../common/frontend-nextjs/packages/next#../common/frontend-nextjs/packages/next::hash=3e361b&locator=%40novacore%2Fnova-cs%40workspace%3A."
   peerDependencies:
     "@novacore-ecosystem/frontend-foundation": ^0.2.0
     next: ^15.0.0
     react: ^18.3.0 || ^19.0.0
-  checksum: 10c0/5465341d4412a1f4abe17b10e0f383326291e6fd6d9e091aa83bb4267fc87932bae7b9a960eda5bdf67e366de0655acbc66cd51ff18e44f77f22b4533f5feaf6
+  checksum: 10c0/46b4ec3170e7c982d24f9efe76be704ea3a12dfeaca612d1b935d525119325cc7a846cef2c82a77c8bbb05e96695d85068d30619913d29db524d2bd1e121ec6f
   languageName: node
   linkType: hard
 

@@ -1,12 +1,14 @@
-import {
-  CLEAR_SESSION_COOKIE,
-  CLEAR_TENANT_KEY_COOKIE,
-} from "@/shared/lib/server/session";
+import { type NextRequest } from "next/server";
 
-/** Clears the session cookie */
-export async function POST(): Promise<Response> {
+import { appSession, cookieReader } from "@/shared/lib/server/session";
+
+/** Revokes the refresh token and clears the session cookies */
+export async function POST(request: NextRequest): Promise<Response> {
+  const cookies = await appSession.signOut(
+    cookieReader(request.cookies),
+    request.headers);
   const response = Response.json({ success: true, data: {} });
-  response.headers.append("set-cookie", CLEAR_SESSION_COOKIE);
-  response.headers.append("set-cookie", CLEAR_TENANT_KEY_COOKIE);
+  for (const cookie of cookies)
+    response.headers.append("set-cookie", cookie);
   return response;
 }
